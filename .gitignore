@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/*.jsonl
+*.onnx
+*.safetensors
+*.bin
+*.pt
+.DS_Store

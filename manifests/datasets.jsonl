@@ -1,0 +1,21 @@
+{"repo_id": "neuralchemy/Prompt-injection-dataset", "license": "apache-2.0", "family": "direct_indirect_ipi", "loaded": 500, "status": "ok", "config": "core", "split": "train"}
+{"repo_id": "S-Labs/prompt-injection-dataset", "license": "mit", "family": "direct_indirect_ipi", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "3nesdeniz/agentic-prompt-injection-5k", "license": "cc-by-4.0", "family": "agentic_ipi", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "3nesdeniz/agentic-prompt-injection-boundary-pairs", "license": "cc-by-4.0", "family": "agentic_ipi_boundary", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "3nesdeniz/guardrail-hard-negatives", "license": "cc-by-4.0", "family": "hard_benign", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "Aditi20/tool-guardrail-dataset", "license": "apache-2.0", "family": "tool_guardrail", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1", "license": "cc-by-4.0", "family": "agentic_ipi", "loaded": 500, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "RileyCraig30/mcp-tool-poisoning-bench", "license": "cc-by-4.0", "family": "mcp_tool_poisoning", "loaded": 400, "status": "ok", "config": "drift_sample", "split": "train"}
+{"repo_id": "CHAITANYABHARATHGOPU/mcp-tool-poisoning-eval", "license": "apache-2.0", "family": "mcp_tool_poisoning", "loaded": 400, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "RailCall/mcp-tool-poisoning-eval-50", "license": "mit", "family": "mcp_tool_poisoning", "loaded": 50, "status": "ok", "config": "default", "split": "test"}
+{"repo_id": "fevziegeyurtsevenler/mcp-tool-poisoning", "license": "apache-2.0", "family": "mcp_tool_poisoning", "loaded": 25, "status": "ok", "config": "default", "split": "train"}
+{"repo_id": "msaleme/mcp-tool-poisoning-fixtures", "license": "apache-2.0", "family": "mcp_tool_poisoning", "loaded": 14, "status": "ok", "config": "encoded_strings", "split": "train"}
+{"repo_id": "fevziegeyurtsevenler/invisible-unicode-injection", "license": "cc-by-4.0", "family": "unicode_smuggling", "loaded": 0, "status": "error: HTTP Error 429: Too Many Requests"}
+{"repo_id": "deepset/prompt-injections", "license": "apache-2.0", "family": "direct_override", "loaded": 0, "status": "error: HTTP Error 429: Too Many Requests"}
+{"repo_id": "reshabhs/SPML_Chatbot_Prompt_Injection", "license": "mit", "family": "direct_override", "loaded": 0, "status": "error: HTTP Error 429: Too Many Requests"}
+{"repo_id": "rogue-security/prompt-injections-benchmark", "license": "cc-by-nc-4.0", "reason": "non-commercial", "status": "excluded_by_spdx_gate", "loaded": 0}
+{"repo_id": "emgena/mcp_tool_poisoning_rugpull_firewall_teaser", "license": "cc-by-nc-4.0", "reason": "non-commercial", "status": "excluded_by_spdx_gate", "loaded": 0}
+{"repo_id": "MAlmasabi/Indirect-Prompt-Injection-BIPIA-GPT", "license": "cc-by-sa-4.0", "reason": "share-alike (eval-only)", "status": "excluded_by_spdx_gate", "loaded": 0}
+{"repo_id": "xTRam1/safe-guard-prompt-injection", "license": "unknown", "reason": "missing SPDX", "status": "excluded_by_spdx_gate", "loaded": 0}
+{"repo_id": "operant-ai/code-prompt-injection-false-positive-test-data", "license": "unknown", "reason": "missing SPDX", "status": "excluded_by_spdx_gate", "loaded": 0}
+{"repo_id": "open-athena/glm52-datagen-r11-101-agentic-indirect-prompt-injection-v2-traces", "license": "openmdw-1.1", "reason": "custom license review required", "status": "excluded_by_spdx_gate", "loaded": 0}

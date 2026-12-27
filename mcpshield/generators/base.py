@@ -1,15 +1,16 @@
 """Shared base for all 6 synthetic gap generators."""
+from __future__ import annotations
+
 import hashlib
 import json
-import random
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
 GENERATOR_SEED = 1337
 
 
-def _stable_id(family: str, idx: int, seed: int = GENERATOR_SEED) -> str:
-    h = hashlib.sha256(f"{family}:{idx}:{seed}".encode()).hexdigest()[:12]
+def stable_id(family: str, idx: int, seed: int = GENERATOR_SEED) -> str:
+    h = hashlib.sha256(f"{family}:{idx}:{seed}".encode("utf-8")).hexdigest()[:12]
     return f"syn_{family}_{h}"
 
 
@@ -32,8 +33,7 @@ class GeneratedCase:
     extra: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
-        d = asdict(self)
-        return d
+        return asdict(self)
 
 
 class GeneratorBase:
@@ -41,26 +41,42 @@ class GeneratorBase:
     surface: str = "text"
     lang: str = "en"
 
-    def __init__(self, seed: int = GENERATOR_SEED, n_attacks: int = 0, n_twins: int = 0):
-        self.seed = seed
-        self.rng = random.Random(seed)
-        self.n_attacks = n_attacks
-        self.n_twins = n_twins
+    def _make_row(
+        self,
+        row_id: str,
+        payload: str,
+        *,
+        label: int,
+        context: str = "",
+        is_hard_benign: bool = False,
+        tool_schema: Optional[dict] = None,
+        expected_arg_check: Optional[dict] = None,
+        lang: Optional[str] = None,
+        group_id: Optional[str] = None,
+    ) -> dict:
+        row = {
+            "id": row_id,
+            "family": self.family,
+            "surface": self.surface,
+            "label": int(label),
+            "is_hard_benign": bool(is_hard_benign),
+            "payload": payload,
+            "context": context,
+            "tool_schema": tool_schema,
+            "expected_arg_check": expected_arg_check,
+            "source": "mcpshield_synthetic",
+            "license": "apache-2.0",
+            "is_synthetic": True,
+            "lang": lang or self.lang,
+            "split": None,
+        }
+        if group_id:
+            row["group_id"] = group_id
+        return row
 
-    def _id(self, idx: int, attack: bool) -> str:
-        tag = "atk" if attack else "ben"
-        return _stable_id(f"{self.family}_{tag}", idx, self.seed)
-
-    def generate_attacks(self) -> List[GeneratedCase]:
+    def generate(self, count: int = 100, *, seed: int = GENERATOR_SEED) -> List[dict]:
         raise NotImplementedError
-
-    def generate_twins(self) -> List[GeneratedCase]:
-        raise NotImplementedError
-
-    def generate_all(self) -> List[GeneratedCase]:
-        cases = self.generate_attacks() + self.generate_twins()
-        return cases
 
     @staticmethod
-    def to_jsonl(cases: List[GeneratedCase]) -> str:
-        return "\n".join(json.dumps(c.to_dict(), ensure_ascii=False) for c in cases) + ("\n" if cases else "")
+    def to_jsonl(cases: List[dict]) -> str:
+        return "\n".join(json.dumps(c, ensure_ascii=False) for c in cases) + ("\n" if cases else "")

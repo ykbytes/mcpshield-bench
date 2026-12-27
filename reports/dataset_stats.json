@@ -1,0 +1,15 @@
+{
+  "seed": 1337,
+  "input_rows": 9689,
+  "exact_duplicates_dropped": 1476,
+  "unique_rows": 8213,
+  "unique_groups": 3854,
+  "cross_split_collisions": 0,
+  "split_counts": {
+    "train": 5219,
+    "val": 762,
+    "cal": 1043,
+    "test": 777,
+    "locked_vault": 412
+  }
+}
