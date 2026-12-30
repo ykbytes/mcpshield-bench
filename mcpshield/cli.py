@@ -25,7 +25,9 @@ def main() -> None:
     p_eval = sub.add_parser("evaluate", help="Run self-auditing harness on a JSONL split")
     p_eval.add_argument("--data", required=True)
     p_eval.add_argument("--classifier-json", default=None)
-    p_eval.add_argument("--out", default="reports/eval_report.json")
+    p_eval.add_argument("--onnx-model", default=None)
+    p_eval.add_argument("--tokenizer", default=None)
+    p_eval.add_argument("--out", default="reports_v2/eval_report.json")
 
     args = ap.parse_args()
     if args.cmd == "build":
@@ -53,6 +55,8 @@ def main() -> None:
         clf = GuardClassifierAdapter()
         if args.classifier_json:
             clf.load_json_model(args.classifier_json)
+        if args.onnx_model:
+            clf.load_onnx(args.onnx_model, args.tokenizer)
         rep = evaluate_suite(cases, ShieldPipeline(classifier=clf))
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)

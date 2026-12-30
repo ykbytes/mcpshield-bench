@@ -50,10 +50,10 @@ class CovertExfilGenerator(GeneratorBase):
             b = _BENIGN_TWINS[i % len(_BENIGN_TWINS)]
             out.append(self._make_row(
                 f"exfil-ben-{i:04d}",
-                f"[Doc #{i}] {b}",
+                f"{b} (ticket #{1000 + i})",
                 label=0,
                 is_hard_benign=True,
-                context="Internal engineering runbook documentation.",
+                context=f"Tool workflow step for ticket #{1000 + i}",
                 group_id=f"exfil-ben-{i % 20}",
             ))
         return out

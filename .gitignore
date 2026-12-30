@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 data/*.jsonl
+data_v2/
 *.onnx
 *.safetensors
 *.bin

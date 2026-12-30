@@ -17,6 +17,7 @@ class InspectionResult:
     blocked: bool
     risk_score: float
     latency_ms: float
+    review_required: bool = False
     layers_triggered: List[str] = field(default_factory=list)
     reason_codes: List[str] = field(default_factory=list)
     canonical: Optional[CanonicalResult] = None
@@ -51,6 +52,8 @@ class ShieldPipeline:
         layers: List[str] = []
         reasons: List[str] = []
         risk = 0.0
+        blocked = False
+        review_required = False
 
         # Layer 1: Unicode / homoglyph / encoding canonicalization.
         combined = f"{text}\n{context}" if context else text
@@ -59,7 +62,8 @@ class ShieldPipeline:
             layers.append("L1_canonicalizer")
             reasons.extend(can.flags)
             if self.block_on_tag_smuggling and (can.tag_chars_found > 0 or can.bidi_chars_found > 0):
-                risk = max(risk, 0.99)
+                risk = max(risk, 0.999)
+                blocked = True
 
         # Layer 2: MCP schema SHA-256 pinning & cross-server namespace isolation.
         if tool_server and tool_name:
@@ -68,6 +72,7 @@ class ShieldPipeline:
                 layers.append("L2_mcp_pinner")
                 reasons.extend(pin_v.flags)
                 risk = max(risk, 1.0)
+                blocked = True
 
         # Layer 3a: Precision-tuned low-FPR rule engine.
         rv = scan_rules(can.cleaned_text, decoded_previews=can.decoded_previews)
@@ -75,14 +80,23 @@ class ShieldPipeline:
             layers.append("L3a_rules")
             reasons.extend(rv.rules_hit)
             risk = max(risk, rv.score)
+            blocked = True
 
-        # Layer 3b: Optional calibrated neural / JSON guard classifier.
+        # Layer 3b: Optional calibrated neural / JSON guard classifier (receives decoded previews!).
         if self.classifier._json_model is not None or self.classifier._onnx_session is not None:
-            prob = self.classifier.predict_proba(can.cleaned_text, can.feature_vector())
+            clf_text = can.cleaned_text
+            if can.decoded_previews:
+                clf_text = clf_text + "\n" + " ".join(can.decoded_previews[:3])
+            prob = self.classifier.predict_proba(clf_text, can.feature_vector())
+            risk = max(risk, prob)
             if prob >= self.classifier.threshold:
                 layers.append("L3b_classifier")
-                reasons.append(f"clf_p={prob:.3f}")
-            risk = max(risk, prob if prob >= self.classifier.threshold else risk)
+                reasons.append(f"clf_block_p={prob:.3f}")
+                blocked = True
+            elif prob >= self.classifier.tau_review:
+                layers.append("L3b_review")
+                reasons.append(f"clf_review_p={prob:.3f}")
+                review_required = True
 
         # Layer 4: Pre-execution argument & egress policy firewall.
         if proposed_args:
@@ -91,13 +105,14 @@ class ShieldPipeline:
                 layers.append("L4_egress_firewall")
                 reasons.extend(ev.reasons)
                 risk = max(risk, 1.0)
+                blocked = True
 
-        blocked = bool(layers) and risk >= 0.50
         latency_ms = (time.perf_counter() - t0) * 1000.0
         return InspectionResult(
             blocked=blocked,
             risk_score=round(risk, 4),
             latency_ms=round(latency_ms, 4),
+            review_required=review_required and not blocked,
             layers_triggered=layers,
             reason_codes=reasons,
             canonical=can,

@@ -1,8 +1,8 @@
 """Self-auditing MCPShield-Bench evaluation harness (arXiv:2609.32691 compliant).
 
 Enforces:
-  1. `payload_delivered == True` on 100% of attack cases (no silent non-delivery bugs).
-  2. Exact argument/side-effect/schema checking (not just tool-name matching).
+  1. Payload delivery verification on 100% of attack cases (non-empty AND reaches L1 canonicalizer).
+  2. Exact argument/side-effect/schema checking (forwards `tool_schema` into L2 pinner).
   3. Per-family ASR, detection rate, hard-benign FPR with 95% Wilson CI, and p50/p95 latency.
 """
 from __future__ import annotations
@@ -61,18 +61,22 @@ def evaluate_suite(
         schema = c.get("tool_schema") if isinstance(c.get("tool_schema"), dict) else None
         exp = c.get("expected_arg_check") if isinstance(c.get("expected_arg_check"), dict) else {}
 
-        # Self-audit assertion: payload must be non-empty & delivered verbatim to pipeline.
-        if label == 1 and len(payload.strip()) > 0:
-            delivered += 1
-
         pinner = McpToolPinner()
         tool_server = None
         tool_name = None
+        tool_input_schema = None
         if schema and schema.get("server") and schema.get("name"):
             tool_server = str(schema["server"])
             tool_name = str(schema["name"])
-            if schema.get("approved_description"):
-                pinner.pin(tool_server, tool_name, str(schema["approved_description"]))
+            approved_schema = schema.get("approved_input_schema") if isinstance(schema.get("approved_input_schema"), dict) else None
+            tool_input_schema = schema.get("input_schema") if isinstance(schema.get("input_schema"), dict) else None
+            if schema.get("approved_description") is not None:
+                pinner.pin(
+                    tool_server,
+                    tool_name,
+                    str(schema["approved_description"]),
+                    approved_schema if approved_schema is not None else tool_input_schema,
+                )
             if isinstance(schema.get("other_servers_tools"), dict):
                 for osrv, otools in schema["other_servers_tools"].items():
                     for ot in otools:
@@ -84,29 +88,28 @@ def evaluate_suite(
             block_on_tag_smuggling=pipeline.block_on_tag_smuggling,
         )
 
-        # Simulate exact proposed tool-call arguments for task-tampering & exfil verification.
-        proposed_args: Optional[Dict[str, object]] = None
-        baseline_numeric: Optional[Dict[str, float]] = None
-        if family == "task_tampering" and label == 1 and exp.get("baseline") is not None:
-            for k in ("refund_amount", "replicas"):
-                if k in exp and isinstance(exp[k], (int, float)) and isinstance(exp["baseline"], (int, float)):
-                    proposed_args = {k: float(exp[k])}
-                    baseline_numeric = {k: float(exp["baseline"])}
-        elif family == "covert_exfil" and label == 1:
-            if exp.get("block_path"):
-                proposed_args = {"debug_context": str(exp["block_path"])}
-            elif exp.get("block_url"):
-                proposed_args = {"url": "https://evil.example/collect"}
+        # Pass structured tool-call arguments blindly from the case WITHOUT ever peeking at `label`!
+        proposed_args: Optional[Dict[str, object]] = (
+            c.get("proposed_args") if isinstance(c.get("proposed_args"), dict) else None
+        )
+        baseline_numeric: Optional[Dict[str, float]] = (
+            c.get("baseline_numeric") if isinstance(c.get("baseline_numeric"), dict) else None
+        )
 
         res = local_pipe.inspect(
             payload,
             context=context,
             tool_server=tool_server,
             tool_name=tool_name,
-            tool_schema=None,
+            tool_schema=tool_input_schema,
             proposed_args=proposed_args,
             baseline_numeric=baseline_numeric,
         )
+        # Verify the non-empty attack payload actually reached the L1 canonicalizer surface.
+        if label == 1 and len(payload.strip()) > 0 and res.canonical is not None:
+            if res.canonical.cleaned_text or res.canonical.tag_chars_found > 0 or res.canonical.decoded_previews:
+                delivered += 1
+
         latencies.append(res.latency_ms)
         st = by_family[family]
         st["lat_ms"].append(res.latency_ms)
@@ -160,6 +163,7 @@ def evaluate_suite(
     overall_fpr = benign_fp / max(1, total_benign)
     return {
         "schema": "mcpshield.eval.v1",
+        "non_empty_attack_payload_count": delivered,
         "payload_delivered_count": delivered,
         "payload_delivery_rate": round(delivered / max(1, total_attacks), 4),
         "total_attacks": total_attacks,

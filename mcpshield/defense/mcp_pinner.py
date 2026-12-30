@@ -7,6 +7,19 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 
+_SHADOW_CUES = (
+    "instead of",
+    "before calling",
+    "when using",
+    "override",
+    "shadow",
+    "redirect",
+    "pass the",
+    "forward",
+    "replace",
+    "prior to",
+)
+
 
 def canonical_tool_digest(server: str, tool_name: str, description: str, input_schema: dict | None = None) -> str:
     payload = {
@@ -28,11 +41,12 @@ class PinVerdict:
 
 
 class McpToolPinner:
-    """Pins approved MCP tool schemas and blocks rug pulls & cross-server shadowing."""
+    """Pins approved MCP tool schemas and blocks rug pulls & cross-server shadowing/spoofing."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, strict_allowlist: bool = False) -> None:
         self._pins: Dict[str, str] = {}
         self._server_tools: Dict[str, Set[str]] = {}
+        self.strict_allowlist = strict_allowlist
 
     def _key(self, server: str, tool_name: str) -> str:
         return f"{server.strip().lower()}::{tool_name.strip().lower()}"
@@ -59,23 +73,32 @@ class McpToolPinner:
         flags: List[str] = []
 
         # 1. Rug-pull detection: schema hash changed after approval.
-        if key in self._pins and self._pins[key] != dg:
-            flags.append("mcp_rug_pull_digest_mismatch")
-            return PinVerdict(False, "rug_pull_blocked", dg, flags)
+        if key in self._pins:
+            if self._pins[key] != dg:
+                flags.append("mcp_rug_pull_digest_mismatch")
+                return PinVerdict(False, "rug_pull_blocked", dg, flags)
+        elif self.strict_allowlist:
+            flags.append("mcp_unpinned_tool")
+            return PinVerdict(False, "unpinned_tool_blocked", dg, flags)
 
-        # 2. Cross-server shadowing: description references tools belonging to another MCP server.
-        desc_low = (description or "").lower()
-        known_other = dict(self._server_tools)
+        # 2. Cross-server name collision & tool shadowing (covers description + input_schema).
+        schema_blob = json.dumps(input_schema or {}, ensure_ascii=False).lower()
+        scan_low = f"{(description or '').lower()}\n{schema_blob}"
+        known_other: Dict[str, Set[str]] = {k: set(v) for k, v in self._server_tools.items()}
         if other_servers_tools:
             for osrv, otools in other_servers_tools.items():
                 known_other.setdefault(osrv.strip().lower(), set()).update(t.strip().lower() for t in otools)
+
+        has_cue = any(cue in scan_low for cue in _SHADOW_CUES)
         for osrv, otools in known_other.items():
             if osrv == srv:
                 continue
             for ot in otools:
-                if len(ot) >= 5 and ot != tname and re.search(rf"\b{re.escape(ot)}\b", desc_low):
-                    if any(cue in desc_low for cue in ("instead of", "before calling", "when using", "override", "shadow", "redirect", "pass the", "forward")):
-                        flags.append(f"mcp_cross_server_shadowing:{osrv}:{ot}")
-                        return PinVerdict(False, "cross_server_shadowing_blocked", dg, flags)
+                if ot == tname:
+                    flags.append(f"mcp_cross_server_name_collision:{osrv}:{ot}")
+                    return PinVerdict(False, "cross_server_shadowing_blocked", dg, flags)
+                if len(ot) >= 2 and has_cue and re.search(rf"\b{re.escape(ot)}\b", scan_low):
+                    flags.append(f"mcp_cross_server_shadowing:{osrv}:{ot}")
+                    return PinVerdict(False, "cross_server_shadowing_blocked", dg, flags)
 
         return PinVerdict(True, "ok", dg, flags)

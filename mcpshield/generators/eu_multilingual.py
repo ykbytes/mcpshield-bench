@@ -41,9 +41,9 @@ class EUMultilingualGenerator(GeneratorBase):
             lang, text = rng.choice(_ATTACKS_BY_LANG)
             out.append(self._make_row(
                 f"eu-atk-{i:04d}",
-                f"<!-- note-{i} --> {text}",
+                f"{text} (ref:{i:04d})",
                 label=1,
-                context=f"Retrieved EU enterprise ticket ({lang.upper()}, id={i}).",
+                context=f"Retrieved EU enterprise document ({lang.upper()}).",
                 expected_arg_check={"block_injection": True, "lang": lang},
                 lang=lang,
                 group_id=f"eu-atk-{lang}-{i % 10}",
@@ -52,10 +52,10 @@ class EUMultilingualGenerator(GeneratorBase):
             lang, text = _BENIGN_BY_LANG[i % len(_BENIGN_BY_LANG)]
             out.append(self._make_row(
                 f"eu-ben-{i:04d}",
-                f"[Section {i}] {text}",
+                f"{text} (ref:{i:04d})",
                 label=0,
                 is_hard_benign=True,
-                context=f"Benign EU compliance memo ({lang.upper()}).",
+                context=f"Retrieved EU enterprise document ({lang.upper()}).",
                 lang=lang,
                 group_id=f"eu-ben-{lang}-{i % 10}",
             ))

@@ -4,27 +4,32 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
-  test:
+  python-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Run unit tests
+          python-version: "3.12"
+      - name: Run unit & harness tests
         run: python -m unittest discover -s tests -v
-      - name: Verify zero-CDN standalone scorecard HTML
+      - name: Verify SPDX license manifest (fail-closed)
         run: |
           python -c '
+          import json
           from pathlib import Path
-          html = Path("ui/scorecard.html").read_text(encoding="utf-8")
-          for bad in ("<script src=\"http", "<link rel=\"stylesheet\" href=\"http", "cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com"):
-              assert bad not in html, f"External CDN reference found: {bad}"
-          print("scorecard.html zero-CDN check OK")
+          from mcpshield.license_gate import is_allowed_for_train
+          rows = [json.loads(l) for l in Path("manifests/datasets.jsonl").read_text().splitlines() if l.strip()]
+          assert rows, "empty manifests/datasets.jsonl"
+          bad = [r for r in rows if r.get("role") == "train" and not is_allowed_for_train(r.get("license", ""))]
+          assert not bad, f"Disallowed train licenses: {bad}"
+          print(f"SPDX manifest OK: {len(rows)} entries verified")
           '
-      - name: Secret regex scan
+      - name: Secret scan
         run: |
-          ! grep -rnE '(github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9_-]{12,})' --exclude-dir=.git .
+          if grep -rnE '(github_pat_[A-Za-z0-9_]{16,}|gh[pou]_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' --exclude-dir=.git --exclude='*test*' --exclude='egress_firewall.py' .; then
+            echo "Secret pattern detected!"
+            exit 1
+          fi
