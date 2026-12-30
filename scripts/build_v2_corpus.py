@@ -28,7 +28,7 @@ from typing import Dict, List, Set, Tuple
 from datasets import load_dataset
 from huggingface_hub import HfApi, hf_hub_download
 
-OUT_DIR = Path("/home/yakdhane/mcpshield-bench/data_v2")
+OUT_DIR = Path(__file__).resolve().parents[1] / "data_v2"
 RAW_GH = OUT_DIR / "raw_gh"
 SEED = 1337
 
@@ -709,7 +709,7 @@ def build_train_pool(
         clean_mcp_train.extend(ard_json_by_server.get(srv, [])[:2])
     rng.shuffle(clean_mcp_train)
     mcp_recs.extend(clean_mcp_train[:1800])
-    add_batch("Real_MCP_Poisoned(MCPTox+fevzie)_plus_Clean_Prod_Schemas", "Apache-2.0/CC-BY-4.0", mcp_recs, 4500)
+    add_batch("Real_MCP_Poisoned(MCPTox+fevzie)_plus_Clean_Prod_Schemas", "Apache-2.0 AND CC-BY-4.0", mcp_recs, 4500)
 
     # 15. Invisible Unicode smuggling paired rows (CC-BY-4.0)
     recs = []

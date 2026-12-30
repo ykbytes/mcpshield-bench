@@ -13,7 +13,7 @@
 {"repo_id": "ai-safety-brazil/prompt-injection-br-synthetic", "license": "CC-BY-4.0", "role": "train_val_cal_idtest", "rows_kept": 8000, "pos": 3196, "neg": 4804, "scrubbed_vs_ext": 0}
 {"repo_id": "Lakera/mosscap_prompt_injection", "license": "MIT", "role": "train_val_cal_idtest", "rows_kept": 3000, "pos": 3000, "neg": 0, "scrubbed_vs_ext": 0}
 {"repo_id": "microsoft/BIPIA (email+code+table paired)", "license": "MIT", "role": "train_val_cal_idtest", "rows_kept": 2000, "pos": 1000, "neg": 1000, "scrubbed_vs_ext": 0}
-{"repo_id": "Real_MCP_Poisoned(MCPTox+fevzie)_plus_Clean_Prod_Schemas", "license": "Apache-2.0/CC-BY-4.0", "role": "train_val_cal_idtest", "rows_kept": 3077, "pos": 1140, "neg": 1937, "scrubbed_vs_ext": 81}
+{"repo_id": "Real_MCP_Poisoned(MCPTox+fevzie)_plus_Clean_Prod_Schemas", "license": "Apache-2.0 AND CC-BY-4.0", "role": "train_val_cal_idtest", "rows_kept": 3077, "pos": 1140, "neg": 1937, "scrubbed_vs_ext": 81}
 {"repo_id": "fevziegeyurtsevenler/invisible-unicode-injection", "license": "CC-BY-4.0", "role": "train_val_cal_idtest", "rows_kept": 84, "pos": 42, "neg": 42, "scrubbed_vs_ext": 0}
 {"repo_id": "leolee99/NotInject", "suite": "ext_notinject", "license": "MIT", "role": "external_eval_only", "rows": 338}
 {"repo_id": "deepset/prompt-injections:test", "suite": "ext_deepset_test", "license": "Apache-2.0", "role": "external_eval_only", "rows": 116}
@@ -23,3 +23,17 @@
 {"repo_id": "msaleme+fevzie:test+ARD_unseen_servers", "suite": "ext_mcp_holdout", "license": "Apache-2.0", "role": "external_eval_only", "rows": 699}
 {"repo_id": "rgeada/tool-response-injections:test", "suite": "ext_tool_response_ipi", "license": "Apache-2.0", "role": "external_eval_only", "rows": 600}
 {"repo_id": "uiuc-kang-lab/InjecAgent", "suite": "ext_injecagent", "license": "MIT", "role": "external_eval_only", "rows": 600}
+{"repo_id": "Tamarillo/agent-injection-spans-2026:train", "revision": "ec9ec02e0126", "license": "Apache-2.0", "role": "train"}
+{"repo_id": "bench-llm/or-bench:80k", "revision": "e36d8b80e818", "license": "CC-BY-4.0", "role": "train"}
+{"repo_id": "3nesdeniz/turkish-prompt-injection-1k:train", "revision": "06206cbed47d", "license": "CC-BY-4.0", "role": "train"}
+{"repo_id": "AgenticResourceDiscovery/verified-mcp-tools", "revision": "001ee22946d0", "license": "CC-BY-4.0", "role": "train"}
+{"repo_id": "OpenAssistant/oasst1:train", "revision": "fdf72ae0827c", "license": "Apache-2.0", "role": "train"}
+{"repo_id": "CohereForAI/aya_dataset:train", "revision": "f9ea04583f02", "license": "Apache-2.0", "role": "train"}
+{"repo_id": "bx33661/open-prompt-guard:train", "revision": "68384897b63f", "license": "Apache-2.0 AND MIT", "role": "train"}
+{"repo_id": "CobuildX-AI/InjectDetX:test", "suite": "sealed_injectdetx_test", "license": "CC-BY-4.0", "role": "external_eval_only", "rows": 4584}
+{"repo_id": "AltaySec/tool-response-injection-twins:test", "suite": "sealed_altaysec_test", "license": "CC-BY-4.0", "role": "external_eval_only", "rows": 312}
+{"repo_id": "SamJoshua/indirect-json-injection-heldout", "suite": "sealed_indirect_json", "license": "Apache-2.0", "role": "external_eval_only", "rows": 442}
+{"repo_id": "bx33661/open-prompt-guard:test+test_hard", "suite": "sealed_openpromptguard", "license": "Apache-2.0", "role": "external_eval_only", "rows": 720}
+{"repo_id": "Horizon-Labs/prompt-injection-eval-suite", "suite": "piarena+orbench_hard+notinject+xstest", "license": "Apache-2.0", "role": "external_eval_only", "rows": 3608}
+{"repo_id": "heartandkarma/agent-prompt-injection-bench-2026", "suite": "agent_2026", "license": "Apache-2.0", "role": "external_eval_only", "rows": 800}
+{"repo_id": "masahiroid/japanese-indirect-prompt-injection-probes", "suite": "japanese", "license": "CC-BY-4.0", "role": "external_eval_only", "rows": 60}

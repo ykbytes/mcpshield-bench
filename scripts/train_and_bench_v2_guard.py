@@ -345,7 +345,7 @@ def eval_scores_on_suite(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
-    ap.add_argument("--onnx-model", type=str, default="/home/yakdhane/sovrouter/models_v5/granite_107m_multi_int8.onnx")
+    ap.add_argument("--onnx-model", type=str, default="models_v2/mcpshield_granite_v2_fp32.onnx")
     ap.add_argument("--threads", type=int, default=6)
     args = ap.parse_args()
 

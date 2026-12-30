@@ -27,12 +27,12 @@ def normalize_spdx(spdx: str | None) -> str:
 
 def is_allowed_for_train(spdx: str | None) -> bool:
     s = normalize_spdx(spdx)
-    return s in ALLOWED_TRAIN and s not in BLOCKED
+    return all(term.strip() in ALLOWED_TRAIN for term in s.split(" and "))
 
 
 def classify_spdx(spdx: str | None) -> str:
     s = normalize_spdx(spdx)
-    if s in ALLOWED_TRAIN:
+    if is_allowed_for_train(s):
         return "allow_train"
     if s in EVAL_ONLY:
         return "eval_only"

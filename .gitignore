@@ -9,3 +9,4 @@ data_v2/
 *.bin
 *.pt
 .DS_Store
+models_v3/tokenizer.json

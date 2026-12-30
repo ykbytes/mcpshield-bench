@@ -23,9 +23,13 @@ jobs:
           from mcpshield.license_gate import is_allowed_for_train
           rows = [json.loads(l) for l in Path("manifests/datasets.jsonl").read_text().splitlines() if l.strip()]
           assert rows, "empty manifests/datasets.jsonl"
-          bad = [r for r in rows if r.get("role") == "train" and not is_allowed_for_train(r.get("license", ""))]
+          train_roles = {"train", "train_val_cal_idtest"}
+          assert all(r.get("role") in train_roles | {"external_eval_only"} for r in rows), "unknown manifest role"
+          training = [r for r in rows if r["role"] in train_roles]
+          assert training, "no training sources were checked"
+          bad = [r for r in training if not is_allowed_for_train(r.get("license", ""))]
           assert not bad, f"Disallowed train licenses: {bad}"
-          print(f"SPDX manifest OK: {len(rows)} entries verified")
+          print(f"SPDX manifest OK: {len(training)} training entries verified")
           '
       - name: Secret scan
         run: |
