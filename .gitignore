@@ -10,3 +10,4 @@ data_v2/
 *.pt
 .DS_Store
 models_v3/tokenizer.json
+models_v4/tokenizer.json

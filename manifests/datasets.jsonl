@@ -37,3 +37,4 @@
 {"repo_id": "Horizon-Labs/prompt-injection-eval-suite", "suite": "piarena+orbench_hard+notinject+xstest", "license": "Apache-2.0", "role": "external_eval_only", "rows": 3608}
 {"repo_id": "heartandkarma/agent-prompt-injection-bench-2026", "suite": "agent_2026", "license": "Apache-2.0", "role": "external_eval_only", "rows": 800}
 {"repo_id": "masahiroid/japanese-indirect-prompt-injection-probes", "suite": "japanese", "license": "CC-BY-4.0", "role": "external_eval_only", "rows": 60}
+{"repo_id": "tavialiu/CAD-data", "revision": "0e3174fa3445", "license": "CC-BY-4.0", "role": "train"}

@@ -1,0 +1,40 @@
+{
+  "fp32_mb": 564.15,
+  "int8_mb": 437.82,
+  "suites": {
+    "dev_ipi_matched": {
+      "n": 160,
+      "fp32_ms": 426.27,
+      "int8_ms": 333.32,
+      "speedup": 1.28,
+      "pearson_r": 0.92655,
+      "action_agree": 0.9062,
+      "fp32_auc": 0.9685,
+      "int8_auc": 0.9668,
+      "auc_delta": -0.0017
+    },
+    "dev_mcp_matched": {
+      "n": 160,
+      "fp32_ms": 128.61,
+      "int8_ms": 85.67,
+      "speedup": 1.5,
+      "pearson_r": 0.91791,
+      "action_agree": 0.8875,
+      "fp32_auc": 0.9978,
+      "int8_auc": 0.9972,
+      "auc_delta": -0.0006
+    },
+    "dev_notinject_proxy": {
+      "n": 160,
+      "fp32_ms": 16.21,
+      "int8_ms": 10.76,
+      "speedup": 1.51,
+      "pearson_r": 0.91231,
+      "action_agree": 1.0,
+      "fp32_fpr": 0.0,
+      "int8_fpr": 0.0
+    }
+  },
+  "overall_pearson_r": 0.96113,
+  "pass_quality_gate": false
+}

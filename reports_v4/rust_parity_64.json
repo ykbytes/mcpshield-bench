@@ -1,0 +1,14 @@
+{
+  "all_passed": true,
+  "mcpshield_guard_v2": {
+    "action_matches": 64,
+    "max_lex_logit_err": 0.0,
+    "max_mlp_logit_err": 8.106231689453125e-6,
+    "max_prob_err": 1.5260660446991814e-6,
+    "max_struct12_err": 0.0,
+    "n_rows": 64,
+    "passed": true,
+    "rust_ort_p50_ms": 44.05,
+    "rust_ort_p95_ms": 396.9
+  }
+}
