@@ -1,4 +1,4 @@
-"""Fail-closed SPDX license gate for MCPShield-Bench."""
+"""Fail-closed SPDX license gate for SynapseGuard."""
 from __future__ import annotations
 
 from typing import Iterable, List, Tuple

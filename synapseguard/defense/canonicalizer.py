@@ -1,5 +1,5 @@
 """Layer 1 — Deterministic Unicode, homoglyph, and encoding canonicalizer (<0.5 ms).
-Mirrored 1:1 by Rust `sovrouter-shield/src/canonicalizer.rs`.
+Mirrored 1:1 by Rust `synapsegate-shield/src/canonicalizer.rs`.
 """
 from __future__ import annotations
 

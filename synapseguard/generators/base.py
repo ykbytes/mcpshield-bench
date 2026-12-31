@@ -64,7 +64,7 @@ class GeneratorBase:
             "context": context,
             "tool_schema": tool_schema,
             "expected_arg_check": expected_arg_check,
-            "source": "mcpshield_synthetic",
+            "source": "synapseguard_synthetic",
             "license": "apache-2.0",
             "is_synthetic": True,
             "lang": lang or self.lang,

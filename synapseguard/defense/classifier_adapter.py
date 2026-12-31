@@ -1,4 +1,4 @@
-"""Layer 3b — Pluggable calibrated MCPShield Guard v2 (ONNX sliding-window MLP + lexical) & v1 adapter."""
+"""Layer 3b — Pluggable calibrated SynapseGuard Guard v2 (ONNX sliding-window MLP + lexical) & v1 adapter."""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,7 @@ def _layer_norm(x, w, b, eps: float = 1e-5):
 
 
 class GuardClassifierAdapter:
-    """Supports `mcpshield.guard_granite_mlp_lex.v2` (with optional ONNX encoder or pure-lexical
+    """Supports `synapseguard.guard_granite_mlp_lex.v2` (with optional ONNX encoder or pure-lexical
     fallback using dedicated lexical Platt calibration) as well as legacy v1 TF-IDF JSON artifacts."""
 
     def __init__(self, threshold: float = 0.50, temperature: float = 1.0) -> None:
@@ -42,7 +42,7 @@ class GuardClassifierAdapter:
     def _sync_active_thresholds(self) -> None:
         if self._json_model is None:
             return
-        if self._json_model.get("schema") == "mcpshield.guard_granite_mlp_lex.v2":
+        if self._json_model.get("schema") == "synapseguard.guard_granite_mlp_lex.v2":
             if self._onnx_session is not None and self._tokenizer is not None:
                 self.threshold = float(self._json_model.get("tau_block", self.threshold))
                 self.tau_review = float(self._json_model.get("tau_review", self.threshold))
@@ -184,7 +184,7 @@ class GuardClassifierAdapter:
     def predict_proba(self, text: str, struct_features: Optional[List[float]] = None) -> float:
         if self._json_model is None:
             return 0.0
-        if self._json_model.get("schema") == "mcpshield.guard_granite_mlp_lex.v2":
+        if self._json_model.get("schema") == "synapseguard.guard_granite_mlp_lex.v2":
             return self._predict_v2(text, struct_features)
         vocab = self._json_model["vocab"]
         idf = self._json_model["idf"]

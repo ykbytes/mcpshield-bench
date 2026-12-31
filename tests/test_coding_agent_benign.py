@@ -1,5 +1,5 @@
 import unittest
-from mcpshield.coding_agent_benign import build_coding_agent_benign_suite, build_paired_mcp_suite
+from synapseguard.coding_agent_benign import build_coding_agent_benign_suite, build_paired_mcp_suite
 
 
 class CodingAgentSuiteTests(unittest.TestCase):

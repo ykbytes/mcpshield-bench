@@ -1,4 +1,4 @@
-"""Apples-to-apples head-to-head benchmark comparing MCPShield Guard v2 against 4 ungated OSS guards:
+"""Apples-to-apples head-to-head benchmark comparing SynapseGuard Guard v2 against 4 ungated OSS guards:
   1. Tamarillo/prompt-injection-guard-tiny-en (Apache-2.0, 32M, MOF)
   2. ProtectAI/deberta-v3-base-prompt-injection-v2 (Apache-2.0, 184M)
   3. leolee99/PIGuard (MIT, 184M, MOF — pinned commit revision SHA)
@@ -6,7 +6,7 @@
 
 Strict fairness protocol (eliminates all asymmetric-pipeline & threshold traps):
   - Every OSS model is calibrated on the EXACT SAME disjoint `cal_conformal` benign split
-    used by MCPShield Guard v2 (stratified 50% of `cal.jsonl`, NEVER unshuffled `[:400]`).
+    used by SynapseGuard Guard v2 (stratified 50% of `cal.jsonl`, NEVER unshuffled `[:400]`).
   - Every OSS model receives the EXACT SAME L1 Unicode canonicalizer + sliding-window max-chunk
     (`512` tok, stride `384`, up to 4 windows) + L1 tag/bidi floor, AND we also report first-window
     (`window0_auc`) from the exact same forward pass so readers see both 512-tok and sliding-window
@@ -92,7 +92,7 @@ def score_texts_fair_windowed(
     batch_size: int = 32,
     device: torch.device | None = None,
 ) -> Tuple[np.ndarray, np.ndarray, float]:
-    """Run exact sliding-window max-chunk scoring matching MCPShield Guard v2.
+    """Run exact sliding-window max-chunk scoring matching SynapseGuard Guard v2.
     Returns `(max_window_probs_with_l1, window0_probs_raw, ms_per_query)`."""
     dev = device or next(model.parameters()).device
     inner = max_len - 2
@@ -212,14 +212,14 @@ def main() -> None:
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.repo_root))
-    from mcpshield.defense.canonicalizer import canonicalize
+    from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
     out_dir = args.repo_root / "reports_v2"
     out_dir.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
 
-    # Use the EXACT SAME disjoint `cal_conformal` benign rows as MCPShield Guard v2!
+    # Use the EXACT SAME disjoint `cal_conformal` benign rows as SynapseGuard Guard v2!
     cal_all = load_jsonl(data_dir / "cal.jsonl")
     y_ca = np.array([int(r["label"]) for r in cal_all], dtype=int)
     sss = StratifiedShuffleSplit(n_splits=1, test_size=0.5, random_state=SEED)

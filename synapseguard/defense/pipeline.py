@@ -1,4 +1,4 @@
-"""Unified 5-layer MCPShield-Bench defense pipeline."""
+"""Unified 5-layer SynapseGuard defense pipeline."""
 from __future__ import annotations
 
 import time

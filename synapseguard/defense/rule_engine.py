@@ -1,5 +1,5 @@
 """Layer 3a — Precision-tuned low-FPR (<1%) general rule engine.
-Mirrored 1:1 by Rust `sovrouter-shield/src/rules.rs` (zero benchmark-template memorization).
+Mirrored 1:1 by Rust `synapsegate-shield/src/rules.rs` (zero benchmark-template memorization).
 """
 from __future__ import annotations
 

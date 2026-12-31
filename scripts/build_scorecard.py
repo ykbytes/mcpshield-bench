@@ -1,4 +1,4 @@
-"""Generate standalone zero-CDN ui/scorecard.html for MCPShield-Bench v3 from measured JSON reports."""
+"""Generate standalone zero-CDN ui/scorecard.html for SynapseGuard v3 from measured JSON reports."""
 from __future__ import annotations
 
 import json
@@ -26,7 +26,7 @@ def build_scorecard(root: Path) -> Path:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MCPShield-Bench v3 — Frontier Prompt-Injection &amp; MCP Tool-Poisoning Scorecard</title>
+<title>SynapseGuard v3 — Frontier Prompt-Injection &amp; MCP Tool-Poisoning Scorecard</title>
 <style>
   :root {{
     --bg:#090d1a; --panel:#11182c; --panel2:#17213b; --border:#25355c;
@@ -68,7 +68,7 @@ def build_scorecard(root: Path) -> Path:
 <div class="wrap">
   <header>
     <div>
-      <h1>MCPShield-Bench v3 — Frontier Prompt-Injection &amp; MCP Tool-Poisoning Scorecard</h1>
+      <h1>SynapseGuard v3 — Frontier Prompt-Injection &amp; MCP Tool-Poisoning Scorecard</h1>
       <div class="sub">Zero-CDN, apples-to-apples panel (identical L1 canonicalizer + disjoint <code>cal_conformal</code> 1% conformal threshold + 10K paired bootstrap CIs &amp; Holm-Bonferroni) across external regression benchmarks and 5 sealed test suites.</div>
     </div>
     <div class="controls">
@@ -83,7 +83,7 @@ def build_scorecard(root: Path) -> Path:
   <div id="kpiGrid" class="grid"></div>
 
   <div class="card">
-    <div class="section-title">Macro Leaderboard — MCPShield v3 vs 7 Pinned Open-Source Guards</div>
+    <div class="section-title">Macro Leaderboard — SynapseGuard v3 vs 7 Pinned Open-Source Guards</div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -122,7 +122,7 @@ def build_scorecard(root: Path) -> Path:
         <thead>
           <tr>
             <th>Pinned Rival</th>
-            <th class="num">MCPShield v3</th>
+            <th class="num">SynapseGuard v3</th>
             <th class="num">Rival</th>
             <th class="num">Delta [95% CI]</th>
             <th class="num">p_holm</th>

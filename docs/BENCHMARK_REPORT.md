@@ -1,4 +1,4 @@
-# MCPShield-Bench Benchmark Report
+# SynapseGuard Benchmark Report
 
 **Seed:** `1337` | **Corpus:** `8,213` unique rows (`9,689` input, `1,476` exact duplicates dropped) | **Template Groups:** `3,854` | **Cross-Split Collisions:** `0`
 

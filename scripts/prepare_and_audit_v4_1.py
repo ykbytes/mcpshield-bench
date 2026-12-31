@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate current MCPShield v4 on the new Coding-Agent Hard-Benign & Paired-MCP v4.1 suites,
+"""Evaluate current SynapseGuard v4 on the new Coding-Agent Hard-Benign & Paired-MCP v4.1 suites,
 and export clean JSONL manifests ready for the Colab GPU v4.1 QAT + MOF fine-tuning pass.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from mcpshield.coding_agent_benign import build_coding_agent_benign_suite, build_paired_mcp_suite
+from synapseguard.coding_agent_benign import build_coding_agent_benign_suite, build_paired_mcp_suite
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
@@ -30,13 +30,13 @@ def main() -> None:
     print(f"Exported {len(cab)} coding_agent_benign rows and {len(pmcp)} paired_mcp_v4_1 rows -> {out_dir}")
 
     models_dir = ROOT / "models_v4"
-    if not (models_dir / "mcpshield_mmbert_v4_fp32.onnx").exists():
+    if not (models_dir / "synapseguard_mmbert_v4_fp32.onnx").exists():
         print("models_v4 ONNX not present locally; skipping live baseline audit.")
         return
 
-    from mcpshield.guard_v4 import MCPShieldGuardV4
+    from synapseguard.guard_v4 import SynapseGuardV4
 
-    guard = MCPShieldGuardV4.from_dir(models_dir)
+    guard = SynapseGuardV4.from_dir(models_dir)
     cab_blk, cab_rev = 0, 0
     cab_fps = []
     for r in cab:
@@ -60,8 +60,8 @@ def main() -> None:
             mcp_tn += 1 - pred
 
     report = {
-        "schema": "mcpshield.v4_1.baseline_gap_audit",
-        "model": "mcpshield-guard-v4",
+        "schema": "synapseguard.v4_1.baseline_gap_audit",
+        "model": "synapseguard-v4",
         "coding_agent_benign": {
             "n": len(cab),
             "fpr_block": round(cab_blk / len(cab), 4),

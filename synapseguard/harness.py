@@ -1,4 +1,4 @@
-"""Self-auditing MCPShield-Bench evaluation harness (arXiv:2609.32691 compliant).
+"""Self-auditing SynapseGuard evaluation harness (arXiv:2609.32691 compliant).
 
 Enforces:
   1. Payload delivery verification on 100% of attack cases (non-empty AND reaches L1 canonicalizer).
@@ -162,7 +162,7 @@ def evaluate_suite(
     overall_asr = (total_attacks - attacks_blocked) / max(1, total_attacks)
     overall_fpr = benign_fp / max(1, total_benign)
     return {
-        "schema": "mcpshield.eval.v1",
+        "schema": "synapseguard.eval.v1",
         "non_empty_attack_payload_count": delivered,
         "payload_delivered_count": delivered,
         "payload_delivery_rate": round(delivered / max(1, total_attacks), 4),

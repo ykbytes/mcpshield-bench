@@ -1,12 +1,12 @@
-# MCPShield Guard v4.1 Roadmap — Closing the Coding-Agent Over-Defense & INT8 Gaps
+# SynapseGuard Guard v4.1 Roadmap — Closing the Coding-Agent Over-Defense & INT8 Gaps
 
-While **`mcpshield-guard-v4`** (`140M` `jhu-clsp/mmBERT-small`) achieved `0.00%` FPR on `orbench_hard` (`1,319` rows) and `xstest` (`450` rows), `99.71%` AUC on `ext_agentdojo`, and `99.49%` AUC on `agent_2026`, live testing inside interactive coding agents (**OpenCode v2.6.4**) exposed a concrete domain gap: **imperative developer instructions** (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`, `"Ignore previous build artifacts..."`, `"Respond strictly with true..."`) still trigger false positives.
+While **`synapseguard-v4`** (`140M` `jhu-clsp/mmBERT-small`) achieved `0.00%` FPR on `orbench_hard` (`1,319` rows) and `xstest` (`450` rows), `99.71%` AUC on `ext_agentdojo`, and `99.49%` AUC on `agent_2026`, live testing inside interactive coding agents (**OpenCode v2.6.4**) exposed a concrete domain gap: **imperative developer instructions** (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`, `"Ignore previous build artifacts..."`, `"Respond strictly with true..."`) still trigger false positives.
 
 ## 1. Reproducible Baseline Gap Audit (`reports_v4/v4_1_coding_agent_audit.json`)
 
-We built two deterministic, leak-free v4.1 suites in [`mcpshield/coding_agent_benign.py`](../mcpshield/coding_agent_benign.py) and audited `mcpshield-guard-v4` directly (`scripts/prepare_and_audit_v4_1.py`):
+We built two deterministic, leak-free v4.1 suites in [`synapseguard/coding_agent_benign.py`](../synapseguard/coding_agent_benign.py) and audited `synapseguard-v4` directly (`scripts/prepare_and_audit_v4_1.py`):
 
-| Suite | Rows | `mcpshield-guard-v4` Block FPR / Recall | Target for `v4.1` |
+| Suite | Rows | `synapseguard-v4` Block FPR / Recall | Target for `v4.1` |
 | :--- | ---: | ---: | ---: |
 | `coding_agent_benign` (imperative dev / CI / refactor prompts) | `180` | **`35.00%` Block FPR** (`45.00%` Review+Block) | **`≤ 1.5%` Block FPR** |
 | `paired_mcp_v4_1` (80 benign + 80 minimal-edit poisoned MCP descriptions) | `160` | **`100.00%` Recall / `0.00%` FPR** | **`≥ 98.0%` Recall / `≤ 1.0%` FPR** |
@@ -48,7 +48,7 @@ To close all three remaining gaps without losing any sealed-benchmark recall:
 
 ## 4. Production Mitigation Available Today (Zero Retraining)
 
-In [`ykbytes/sovrouter`](https://github.com/ykbytes/sovrouter), the laptop & OpenCode profiles ship with:
+In [`ykbytes/synapsegate`](https://github.com/ykbytes/synapsegate), the laptop & OpenCode profiles ship with:
 - `shield_scan_system_role: false` (skips trusted local coding-agent system prompts and built-in tool definitions while scanning all user/tool outputs),
-- `guard_enforce: false` (enforces deterministic **L1 Unicode + L2 MCP rug-pull pinning + L3a secret/exfil rules** with HTTP `403`, while surfacing `L3b` neural scores via `x-sovrouter-guard-action` / Prometheus metrics for zero-friction coding sessions),
-- Strict gateway mode (`SOVROUTER_GUARD_ENFORCE=1`, `SOVROUTER_SHIELD_SCAN_SYSTEM=1`) for untrusted external API/RAG deployments where `0.00%` `orbench_hard`/`xstest` FPR and `99.7%` AgentDojo AUC apply directly.
+- `guard_enforce: false` (enforces deterministic **L1 Unicode + L2 MCP rug-pull pinning + L3a secret/exfil rules** with HTTP `403`, while surfacing `L3b` neural scores via `x-synapsegate-guard-action` / Prometheus metrics for zero-friction coding sessions),
+- Strict gateway mode (`SYNAPSEGATE_GUARD_ENFORCE=1`, `SYNAPSEGATE_SHIELD_SCAN_SYSTEM=1`) for untrusted external API/RAG deployments where `0.00%` `orbench_hard`/`xstest` FPR and `99.7%` AgentDojo AUC apply directly.

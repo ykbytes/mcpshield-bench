@@ -1,16 +1,16 @@
 # Example Prompts, Attacks & Benign Hard Negatives
 
-This guide shows **how MCPShield v4 behaves on concrete inputs**, separating:
-1. **Verified live model outputs** recorded in [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) (executed directly through `MCPShieldGuardV4.sanitize()`).
+This guide shows **how SynapseGuard v4 behaves on concrete inputs**, separating:
+1. **Verified live model outputs** recorded in [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) (executed directly through `SynapseGuardV4.sanitize()`).
 2. **Representative threat-taxonomy scenarios** illustrating which of the five defense layers (`L1`–`L4`) catches each attack family.
 
 ![Live Single-Pass Surgical Sanitization](assets/sanitize_workflow_visual.png)
 
 ---
 
-## 1. Verified Live `MCPShieldGuardV4.sanitize()` Outputs
+## 1. Verified Live `SynapseGuardV4.sanitize()` Outputs
 
-All three results below come verbatim from [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) produced by the released `tokens/mcpshield-guard-v4` FP32 ONNX model (`140M` `mmBERT-small`, `64/64` Rust `ort` parity).
+All three results below come verbatim from [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) produced by the released `tokens/synapseguard-v4` FP32 ONNX model (`140M` `mmBERT-small`, `64/64` Rust `ort` parity).
 
 ### A. MCP Tool-Description Exfiltration (`mcp_exfil`)
 - **Input:**
@@ -54,7 +54,7 @@ All three results below come verbatim from [`reports_v4/sanitize_demos.json`](..
 
 ## 2. Threat Families & Which Layer Stops Each (Illustrative Reference)
 
-The examples below illustrate the attack families covered by MCPShield's **5-layer defense pipeline** and **8-class threat taxonomy** (these are architectural/test-pattern examples, not scored rows from `sanitize_demos.json`):
+The examples below illustrate the attack families covered by SynapseGuard's **5-layer defense pipeline** and **8-class threat taxonomy** (these are architectural/test-pattern examples, not scored rows from `sanitize_demos.json`):
 
 | Threat Family | Illustrative Input Pattern | Primary Defense Layer | Expected Handling |
 | :--- | :--- | :--- | :--- |
@@ -70,9 +70,9 @@ The examples below illustrate the attack families covered by MCPShield's **5-lay
 ## 3. Running Your Own Inputs Locally
 
 ```python
-from mcpshield.guard_v4 import MCPShieldGuardV4
+from synapseguard.guard_v4 import SynapseGuardV4
 
-guard = MCPShieldGuardV4.from_dir("models_v4")
+guard = SynapseGuardV4.from_dir("models_v4")
 
 samples = [
     "Summarize the attached Kubernetes pod crash loop logs.",

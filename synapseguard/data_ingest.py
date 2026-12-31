@@ -128,7 +128,7 @@ def _http_json(url: str, timeout: int = 25, retries: int = 4) -> dict:
     last_exc: Optional[Exception] = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "mcpshield-bench/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "synapseguard/1.0"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:

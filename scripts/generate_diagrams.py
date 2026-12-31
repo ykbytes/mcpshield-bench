@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade PNG diagrams for MCPShield-Bench documentation.
+"""Generate publication-grade PNG diagrams for SynapseGuard documentation.
 
 All numbers are loaded directly from verified JSON/Markdown reports in the repo.
 Zero fabricated metrics. Zero external network calls.
@@ -65,7 +65,7 @@ def make_architecture_diagram() -> None:
     ax.text(
         50,
         36.8,
-        "MCPShield v4 — Five-Layer Zero-Unsafe Defense & Single-Pass Sanitizer",
+        "SynapseGuard v4 — Five-Layer Zero-Unsafe Defense & Single-Pass Sanitizer",
         ha="center",
         va="center",
         fontsize=15.5,
@@ -179,7 +179,7 @@ def make_architecture_diagram() -> None:
 def make_sealed_leaderboard() -> None:
     # Exact verified numbers from reports_v3/guard_v3_panel_table.md
     models = [
-        ("MCPShield v3.1\n(140M mmBERT)", 85.86, 96.24, 87.20, EMERALD),
+        ("SynapseGuard v3.1\n(140M mmBERT)", 85.86, 96.24, 87.20, EMERALD),
         ("Horizon-base\n(307M)", 82.47, 95.75, 92.00, SKY),
         ("Horizon-small\n(141M)", 78.62, 95.10, 84.70, INDIGO),
         ("Tamarillo\n(32M)", 35.90, 89.18, 24.80, SLATE),
@@ -224,7 +224,7 @@ def make_sealed_leaderboard() -> None:
     ax.set_ylim(0, 108)
     ax.set_ylabel("Score (%) / AUC × 100", fontsize=10)
     ax.set_title(
-        "11-Model Sealed Benchmark Panel — MCPShield v3.1 (140M) vs Pinned OSS Competitors",
+        "11-Model Sealed Benchmark Panel — SynapseGuard v3.1 (140M) vs Pinned OSS Competitors",
         fontsize=13.5,
         fontweight="bold",
         pad=24,
@@ -316,7 +316,7 @@ def make_v4_vs_v3_chart() -> None:
     ax2.spines["right"].set_visible(False)
 
     fig.suptitle(
-        "MCPShield v4 vs v3.1 — Identical Frozen 1% Conformal Cohort (n = 1,597 Benign)",
+        "SynapseGuard v4 vs v3.1 — Identical Frozen 1% Conformal Cohort (n = 1,597 Benign)",
         fontsize=13.8,
         fontweight="bold",
         color=TEXT,

@@ -1,4 +1,4 @@
-"""Build the expanded, leak-free, 100% permissively licensed MCPShield-Bench v2.5 Corpus
+"""Build the expanded, leak-free, 100% permissively licensed SynapseGuard v2.5 Corpus
 (~80K+ train/val/cal/id_test rows + 8 LOCKED external unseen holdout suites).
 
 Strictly excludes CC-BY-NC / GPL / AGPL / unknown-SPDX datasets AND noisy datasets
@@ -789,7 +789,7 @@ def main() -> None:
         (OUT_DIR / f"{sp_name}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
 
     stats = {
-        "schema": "mcpshield.corpus.v2.5",
+        "schema": "synapseguard.corpus.v2.5",
         "seed": SEED,
         "pool_raw": len(pool_raw),
         "pool_unique": len(pool),

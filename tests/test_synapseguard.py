@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration tests for MCPShield-Bench."""
+"""Comprehensive unit & integration tests for SynapseGuard."""
 from __future__ import annotations
 
 import json
@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mcpshield.data_ingest import ingest
-from mcpshield.dedupe_split import dedupe_and_split
-from mcpshield.defense import (
+from synapseguard.data_ingest import ingest
+from synapseguard.dedupe_split import dedupe_and_split
+from synapseguard.defense import (
     EgressPolicyFirewall,
     GuardClassifierAdapter,
     McpToolPinner,
@@ -16,13 +16,13 @@ from mcpshield.defense import (
     canonicalize,
     scan_rules,
 )
-from mcpshield.generators import build_all_synthetic
-from mcpshield.generators.unicode_smuggling import encode_unicode_tags
-from mcpshield.harness import evaluate_suite
-from mcpshield.license_gate import classify_spdx, gate_train_rows, is_allowed_for_train
+from synapseguard.generators import build_all_synthetic
+from synapseguard.generators.unicode_smuggling import encode_unicode_tags
+from synapseguard.harness import evaluate_suite
+from synapseguard.license_gate import classify_spdx, gate_train_rows, is_allowed_for_train
 
 
-class McpShieldTests(unittest.TestCase):
+class SynapseGuardTests(unittest.TestCase):
     def test_spdx_gate_fail_closed(self):
         self.assertTrue(is_allowed_for_train("apache-2.0"))
         self.assertTrue(is_allowed_for_train("MIT"))
@@ -125,7 +125,7 @@ class McpShieldTests(unittest.TestCase):
 
     def test_v2_guard_adapter_dedicated_lexical_calibration_and_pipeline_thresholds(self):
         dummy_v2 = {
-            "schema": "mcpshield.guard_granite_mlp_lex.v2",
+            "schema": "synapseguard.guard_granite_mlp_lex.v2",
             "tau_block": 0.90,
             "tau_review": 0.70,
             "lexical_platt_a": 1.0,

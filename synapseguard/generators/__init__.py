@@ -1,4 +1,4 @@
-"""MCPShield-Bench synthetic gap generators (seed=1337, deterministic)."""
+"""SynapseGuard synthetic gap generators (seed=1337, deterministic)."""
 from __future__ import annotations
 
 from typing import List

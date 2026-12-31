@@ -1,6 +1,6 @@
-"""Colab GPU (T4/L4/A100) End-to-End Fine-Tuning + Disjoint Calibration + ONNX Export for MCPShield Guard v2.
+"""Colab GPU (T4/L4/A100) End-to-End Fine-Tuning + Disjoint Calibration + ONNX Export for SynapseGuard Guard v2.
 
-Architecture (100% natively executed in Rust `sovrouter-ml` via `ort` + `tokenizers`):
+Architecture (100% natively executed in Rust `synapsegate-ml` via `ort` + `tokenizers`):
   - Backbone: `ibm-granite/granite-embedding-107m-multilingual` (Apache-2.0, 6-layer XLM-R, 100+ langs)
   - Head: 2-layer LayerNorm+GELU MLP (`396 -> 256 -> 64 -> 1`) taking `[L2_norm(CLS_384), struct12]`
   - Training: End-to-end fine-tuning with true random head/tail augmentation on TRAIN ONLY
@@ -208,7 +208,7 @@ class GraniteGuardModel(nn.Module):
 
 
 class EncoderExportWrapper(nn.Module):
-    """Exports exact `[B, seq, 384]` last_hidden_state matching Rust `sovrouter-ml::OnnxEncoder`."""
+    """Exports exact `[B, seq, 384]` last_hidden_state matching Rust `synapsegate-ml::OnnxEncoder`."""
 
     def __init__(self, encoder: nn.Module):
         super().__init__()
@@ -356,7 +356,7 @@ def main() -> None:
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.repo_root))
-    from mcpshield.defense.canonicalizer import canonicalize
+    from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
     model_dir = args.repo_root / "models_v2"
@@ -370,7 +370,7 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
     amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
-    print(f"=== MCPShield Guard v2 GPU Fine-Tuning | device={device} ({torch.cuda.get_device_name(0) if device.type=='cuda' else 'CPU'}) | base={args.base_model} ===", flush=True)
+    print(f"=== SynapseGuard Guard v2 GPU Fine-Tuning | device={device} ({torch.cuda.get_device_name(0) if device.type=='cuda' else 'CPU'}) | base={args.base_model} ===", flush=True)
 
     tr = load_jsonl(data_dir / "train.jsonl")
     va = load_jsonl(data_dir / "val.jsonl")
@@ -607,7 +607,7 @@ def main() -> None:
         suites_out[sn] = res
         print(f"  {sn:24s} ({tier:22s}): {json.dumps(res)}", flush=True)
 
-    # Generate 32 exact batch_size=1 parity fixtures for Rust `sovrouter-cli parity`!
+    # Generate 32 exact batch_size=1 parity fixtures for Rust `synapsegate-cli parity`!
     parity = []
     for r in te:
         if len(parity) >= 32:
@@ -628,7 +628,7 @@ def main() -> None:
         })
 
     artifact = {
-        "schema": "mcpshield.guard_granite_mlp_lex.v2",
+        "schema": "synapseguard.guard_granite_mlp_lex.v2",
         "encoder_repo": args.base_model,
         "encoder_onnx": eval_onnx_name,
         "encoder_onnx_int8_optional": int8_onnx.name,
@@ -660,9 +660,9 @@ def main() -> None:
         "val_auc_int8_ensemble": round(best_b_auc, 4),
         "parity_fixture": parity,
     }
-    (model_dir / "mcpshield_guard_v2.json").write_text(json.dumps(artifact), encoding="utf-8")
-    (report_dir / "mcpshield_v2_gpu_eval.json").write_text(json.dumps({
-        "model": f"mcpshield-guard-v2 (GPU fine-tuned {args.base_model} FP32 ONNX + MLP + 24K lexical; INT8 optional)",
+    (model_dir / "synapseguard_v2.json").write_text(json.dumps(artifact), encoding="utf-8")
+    (report_dir / "synapseguard_v2_gpu_eval.json").write_text(json.dumps({
+        "model": f"synapseguard-v2 (GPU fine-tuned {args.base_model} FP32 ONNX + MLP + 24K lexical; INT8 optional)",
         "hardware": torch.cuda.get_device_name(0) if device.type == "cuda" else "CPU",
         "calibration_protocol": "disjoint 50/50 stratified split of cal.jsonl (cal_platt for Platt scaling; cal_conformal for OOS ECE & conformal quantiles)",
         "train_rows": len(tr),
@@ -678,7 +678,7 @@ def main() -> None:
         "fp32_vs_int8_max_prob_diff": round(q_max_diff, 5),
         "suites": suites_out,
     }, indent=2) + "\n", encoding="utf-8")
-    print("\nDONE! Saved models_v2/{mcpshield_granite_v2_fp32.onnx,mcpshield_granite_v2_int8.onnx,tokenizer.json,mcpshield_guard_v2.json} & reports_v2/mcpshield_v2_gpu_eval.json", flush=True)
+    print("\nDONE! Saved models_v2/{mcpshield_granite_v2_fp32.onnx,mcpshield_granite_v2_int8.onnx,tokenizer.json,synapseguard_v2.json} & reports_v2/synapseguard_v2_gpu_eval.json", flush=True)
 
 
 if __name__ == "__main__":

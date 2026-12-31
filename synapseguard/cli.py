@@ -1,4 +1,4 @@
-"""CLI for MCPShield-Bench: build corpus, evaluate 5-layer defense, and inspect reports."""
+"""CLI for SynapseGuard: build corpus, evaluate 5-layer defense, and inspect reports."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ from .harness import evaluate_suite
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="MCPShield-Bench CLI")
+    ap = argparse.ArgumentParser(description="SynapseGuard CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_build = sub.add_parser("build", help="Build combined HF + synthetic dataset with zero-leakage splits")

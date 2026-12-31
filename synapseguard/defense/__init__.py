@@ -1,4 +1,4 @@
-"""MCPShield-Bench 5-layer reference defense stack."""
+"""SynapseGuard 5-layer reference defense stack."""
 from .canonicalizer import CanonicalResult, canonicalize
 from .classifier_adapter import GuardClassifierAdapter
 from .egress_firewall import EgressPolicyFirewall, EgressVerdict

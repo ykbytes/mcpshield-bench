@@ -1,4 +1,4 @@
-"""Train MCPShield Guard v2 (multilingual Granite-107M ONNX + MIL sliding-window max-chunk MLP +
+"""Train SynapseGuard Guard v2 (multilingual Granite-107M ONNX + MIL sliding-window max-chunk MLP +
 24K word/bigram lexical ensemble) and evaluate honestly across id_test + 8 locked holdouts:
   5 strictly zero-shot external benchmarks:
     - ext_notinject         (leolee99/NotInject, MIT)
@@ -18,7 +18,7 @@ Strict calibration discipline:
     (`tau_block`, `tau_review`, `lexical_tau_block`, `lexical_tau_review`) are computed strictly
     on `cal_conformal`.
   - MLP is trained via exact Multiple-Instance Learning (MIL) max-pooling over sliding windows so
-    training matches inference and Rust `sovrouter-ml::GuardV2` 1:1.
+    training matches inference and Rust `synapsegate-ml::GuardV2` 1:1.
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def conformal_quantile(benign_scores: np.ndarray, alpha: float) -> float:
 
 class SlidingWindowGraniteONNX:
     """Apache-2.0 multilingual 6-layer XLM-R ONNX encoder (`ibm-granite/granite-embedding-107m-multilingual`)
-    with sliding-window chunking (`512` tok, stride `384`, up to 4 windows) — mirrored 1:1 in Rust `sovrouter-ml`."""
+    with sliding-window chunking (`512` tok, stride `384`, up to 4 windows) — mirrored 1:1 in Rust `synapsegate-ml`."""
 
     def __init__(
         self,
@@ -345,12 +345,12 @@ def eval_scores_on_suite(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
-    ap.add_argument("--onnx-model", type=str, default="models_v2/mcpshield_granite_v2_fp32.onnx")
+    ap.add_argument("--onnx-model", type=str, default="models_v2/synapseguard_granite_v2_fp32.onnx")
     ap.add_argument("--threads", type=int, default=6)
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.repo_root))
-    from mcpshield.defense.canonicalizer import canonicalize
+    from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
     out_dir = args.repo_root / "reports_v2"
@@ -491,7 +491,7 @@ def main() -> None:
     )
 
     # Apply L1 tag/bidi floor identically on id_test AND all 8 holdouts!
-    print("[4/4] Evaluating MCPShield Guard v2 across id_test + ALL 8 locked holdouts...", flush=True)
+    print("[4/4] Evaluating SynapseGuard Guard v2 across id_test + ALL 8 locked holdouts...", flush=True)
     p_te = apply_l1_tag_bidi_floor(to_cal_prob(mlp_lg_te, lex_lg_te), st_te)
     eval_results: Dict[str, dict] = {
         "id_test": eval_scores_on_suite(y_te, p_te, tau_block, tau_review, suite_tier="in_domain_test"),
@@ -530,7 +530,7 @@ def main() -> None:
         })
 
     guard_artifact = {
-        "schema": "mcpshield.guard_granite_mlp_lex.v2",
+        "schema": "synapseguard.guard_granite_mlp_lex.v2",
         "encoder_repo": enc.repo_id,
         "encoder_onnx": enc.onnx_file,
         "max_len": enc.max_len,
@@ -561,9 +561,9 @@ def main() -> None:
         "val_auc_ensemble": round(best_b_auc, 4),
         "parity_fixture": parity,
     }
-    (model_dir / "mcpshield_guard_v2.json").write_text(json.dumps(guard_artifact), encoding="utf-8")
-    (out_dir / "mcpshield_v2_eval.json").write_text(json.dumps({
-        "model": "mcpshield-guard-v2 (frozen granite-107m-multi ONNX + MIL sliding-window MLP + 24K lexical)",
+    (model_dir / "synapseguard_v2.json").write_text(json.dumps(guard_artifact), encoding="utf-8")
+    (out_dir / "synapseguard_v2_eval.json").write_text(json.dumps({
+        "model": "synapseguard-v2 (frozen granite-107m-multi ONNX + MIL sliding-window MLP + 24K lexical)",
         "calibration_protocol": "disjoint 50/50 stratified split of cal.jsonl (cal_platt for Platt scaling; cal_conformal for OOS ECE & finite-sample conformal quantiles)",
         "cal_platt_n": int(len(platt_ix)),
         "cal_conformal_n": int(len(conf_ix)),
@@ -574,7 +574,7 @@ def main() -> None:
         "lexical_cal_ece": lex_cal_ece_oos,
         "suites": eval_results,
     }, indent=2) + "\n", encoding="utf-8")
-    print("\nSAVED models_v2/mcpshield_guard_v2.json & reports_v2/mcpshield_v2_eval.json", flush=True)
+    print("\nSAVED models_v2/synapseguard_v2.json & reports_v2/synapseguard_v2_eval.json", flush=True)
 
 
 if __name__ == "__main__":
