@@ -1,4 +1,6 @@
-# SynapseGuard v4 — Single-Pass Guardrail, Surgical Span Sanitizer & Benchmark
+# SynapseGuard v4.1 — Single-Pass Guardrail, Surgical Span Sanitizer & Benchmark
+
+> **New (`v4.1` released on Hugging Face):** Trained on `142,758` leak-free rows with class-balanced Focal CE (`gamma=1.5`) + `3,000+` coding-agent MOF controls + Japanese 3× rebalance + balanced span supervision. Key wins vs `v4`: **`dev_coding_agent_benign` FPR `35.00% → 9.44%`**, **blind `guard_100` `ROC-AUC = 1.0000` (`0/10` coding-agent Block FPR, `77.5%` spans, `10/10` `mcp_shadowing`, `8/10` `mcp_exfil`)**, **`ext_llmail` `+9.67 pp` (`0.00%` FPR)**, **`japanese` `+11.67 pp`**, **`ext_eu_multilingual` FPR `4.43% → 1.27%`**, **`notinject` FPR `4.42% → 2.65%`**, **`piarena` `+3.34 pp`**, **`64/64` live Rust `ort` parity (`max_prob_err = 6.46e-7`)**. See [`MODEL_CARD.md`](MODEL_CARD.md) for the full table and honest trade-offs (`ext_agentdojo` FPR `8.13% → 15.31%`).
 
 [![CI](https://github.com/ykbytes/synapseguard/actions/workflows/ci.yml/badge.svg)](https://github.com/ykbytes/synapseguard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)

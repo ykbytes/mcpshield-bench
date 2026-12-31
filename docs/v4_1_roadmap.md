@@ -1,4 +1,7 @@
-# SynapseGuard Guard v4.1 Roadmap — Closing the Coding-Agent Over-Defense & INT8 Gaps
+# SynapseGuard Guard v4.1 — Completed Training, Sealed Eval & Live Rust Parity
+
+> **Status: COMPLETED & PUBLISHED (`v4.1` released to [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4)).**
+> Trained on Colab T4 (`best_step = 800`, `564.15 MB` FP32 ONNX, `pt_vs_ort_max_abs_err = 2.604e-4`), live Rust `ort` parity **`64/64` (`max_prob_err = 6.46e-7`, `max_mlp_logit_err = 8.58e-6`)**. Full verified results: [`reports_v4_1/eval_report.json`](../reports_v4_1/eval_report.json), [`reports_v4_1/rust_parity_64.json`](../reports_v4_1/rust_parity_64.json), and [`MODEL_CARD.md`](../MODEL_CARD.md).
 
 While **`synapseguard-v4`** (`140M` `jhu-clsp/mmBERT-small`) achieved `0.00%` FPR on `orbench_hard` (`1,319` rows) and `xstest` (`450` rows), `99.71%` AUC on `ext_agentdojo`, and `99.49%` AUC on `agent_2026`, live testing inside interactive coding agents (**OpenCode v2.6.4**) exposed a concrete domain gap: **imperative developer instructions** (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`, `"Ignore previous build artifacts..."`, `"Respond strictly with true..."`) still trigger false positives.
 

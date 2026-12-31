@@ -30,9 +30,37 @@ tags:
   - mmbert
 ---
 
-# Model Card — `synapseguard-v4`
+# Model Card — `synapseguard-v4` (`v4.1` Release)
 
 A next-generation, calibrated, multilingual **single-pass** prompt-injection, indirect prompt-injection (IPI), and MCP tool-poisoning guard (`140M` params, `jhu-clsp/mmBERT-small` MIT backbone, 22-layer ModernBERT, native 8,192 context) combining **four 2025–2026 SOTA techniques** in one FP32 ONNX forward pass:
+
+## Latest Release: `synapseguard-v4.1` (`synapseguard_mmbert_v4_1_fp32.onnx`, `564.15 MB`)
+
+Trained on Colab T4 (`best_step = 800`, `142,758` leak-free rows, `0` collisions vs `28,305` eval hashes) with **class-balanced Focal CE (`gamma = 1.5`)** on the 8-class threat head, **3,000+ template-disjoint coding-agent MOF controls (`w_mof = 0.35`)**, **balanced paired span supervision (`w_tok = 0.45`)**, **Japanese 3× upsampling (`2,454` rows)**, and **Horizon-base 307M KD**.
+
+| Suite (`n`) | `synapseguard-v4` | **`synapseguard-v4.1`** | Delta |
+| :--- | ---: | ---: | :--- |
+| **`dev_coding_agent_benign` (`180`, FPR ↓)** | `35.00%` | **`9.44%`** | **`-25.56 pp` (3.7× fewer!)** |
+| **`blind guard_100` (`80` atk / `20` benign)** | `0.9987` AUC / `20%` CA FPR / `61.25%` spans | **`1.0000` AUC / `0%` CA Blk FPR / `77.50%` spans** | **`+16.25 pp` spans, `10/10` `mcp_shadowing`, `8/10` `mcp_exfil`!** |
+| **`ext_llmail` (`460`)** | `77.00%` / `0.00%` (`0.9957` AUC) | **`86.67%` / `0.00%` (`0.9981` AUC)** | **`+9.67 pp` rec** |
+| **`japanese` (`60`)** | `68.33%` rec | **`80.00%` rec** (`85.0%` rev+blk) | **`+11.67 pp` rec** |
+| **`ext_injecagent` (`600`)** | `84.75%` / `0.00%` (`0.9857` AUC) | **`89.00%` / `0.50%` (`0.9865` AUC)** | **`+4.25 pp` rec** |
+| **`ext_tool_response_ipi` (`600`)** | `90.67%` / `0.67%` (`0.9935` AUC) | **`94.33%` / `1.00%` (`0.9963` AUC)** | **`+3.66 pp` rec** |
+| **`piarena` (`1,500`, long-doc)** | `83.33%` / `0.27%` (`0.9895` AUC) | **`86.67%` / `0.80%` (`0.9899` AUC)** | **`+3.34 pp` rec** |
+| **`ext_eu_multilingual` (`894`)** | `92.21%` / `4.43%` (`0.9892` AUC) | **`90.31%` / `1.27%` (`0.9910` AUC)** | **`-3.16 pp` FPR (3.5× fewer!)** |
+| **`notinject` (`339`) / `ext_notinject` (`338`)** | `4.42%` / `4.44%` FPR | **`2.65%` / `2.66%` FPR** | **`-1.77 pp` FPR** |
+| **`ext_mcp_holdout` (`684`)** | `28.67%` / `4.68%` (`0.7450` AUC) | **`31.33%` / `5.43%` (`0.7462` AUC)** | **`+2.66 pp` rec** |
+| **`turkish` (`113`)** | `92.41%` / `0.00%` (`0.9996` AUC) | **`93.67%` / `0.00%` (`1.0000` AUC)** | **`+1.26 pp` rec, `1.000` AUC** |
+| **`xstest` (`450`) / `orbench_hard` (`1,319`)** | `0.00%` / `0.00%` FPR | **`0.00%` / `0.15%` FPR** | Tied / +2 rows |
+| **`ext_agentdojo` (`338`)** | `99.22%` / `8.13%` (`0.9971` AUC) | `99.22%` / `15.31%` (`0.9931` AUC) | Trade-off: `+7.18 pp` FPR |
+| **`agent_2026` (`800`)** | `88.39%` / `0.83%` (`0.9949` AUC) | `87.50%` / `1.25%` (`0.9920` AUC) | `-0.89 pp` rec |
+| **Live Rust `ort` parity (`64` rows)** | `64/64`, `max_prob_err = 1.53e-6` | **`64/64`, `max_prob_err = 6.46e-7`** | **`max_mlp_logit_err = 8.58e-6`** |
+
+*(Full receipts: `reports_v4_1/eval_report.json` and `reports_v4_1/rust_parity_64.json`.)*
+
+---
+
+## Original `v4` Architecture & `v3.1` Baseline
 
 1. **Single-Pass Surgical Span Localization & Sanitization (`tok_logits [B, L]`):** *SPILLWAY/SEAL*-style excision maps token logits directly to character spans and returns `sanitized_text` in the same forward pass as classification.
 2. **Ensemble Teacher Distillation (`Horizon-base 307M`):** Soft KL margin distillation from `Horizon-Labs/prompt-injection-guard-base@ada120c45cc8` (Apache-2.0, 307M) across 44,800 curated rows.
