@@ -103,6 +103,34 @@ class SynapseGuardV4:
                 merged.append([s, e])
         return [(s, e) for s, e in merged if e > s]
 
+    def _snap_and_filter_spans(
+        self, src_txt: str, raw_spans: list[tuple[int, int]], max_gap: int = 12, min_len: int = 6
+    ) -> list[tuple[int, int]]:
+        """Snap partial token hits to clean word boundaries, merge nearby spans, and drop tiny
+        isolated punctuation fragments (e.g. stray `.` or 1-letter artifacts)."""
+        n = len(src_txt)
+        if not raw_spans or n == 0:
+            return []
+        snapped: list[tuple[int, int]] = []
+        for s, e in raw_spans:
+            cs = max(0, min(s, n))
+            ce = max(cs, min(e, n))
+            has_alnum = any(ch.isalnum() for ch in src_txt[cs:ce])
+            if has_alnum:
+                while cs > 0 and src_txt[cs - 1].isalnum():
+                    cs -= 1
+                while ce < n and src_txt[ce].isalnum():
+                    ce += 1
+            if ce > cs:
+                snapped.append((cs, ce))
+        merged = self._merge_spans(snapped, max_gap=max_gap)
+        out: list[tuple[int, int]] = []
+        for s, e in merged:
+            seg = src_txt[s:e]
+            if len(seg.strip()) >= min_len and any(ch.isalnum() for ch in seg):
+                out.append((s, e))
+        return out
+
     def _run(self, text: str, user_task: str | None = None, surface: str = "default", return_spans: bool = False) -> dict[str, Any]:
         can = canonicalize(text)
         l1_flag = (can.tag_chars_found > 0) or (can.bidi_chars_found > 0)
@@ -177,8 +205,8 @@ class SynapseGuardV4:
             "l1_flags": list(can.flags),
         }
         if return_spans:
-            merged = self._merge_spans(raw_char_spans) if action != "Allow" else []
             src_txt = can.cleaned_text
+            merged = self._snap_and_filter_spans(src_txt, raw_char_spans) if action != "Allow" else []
             spans_out = [
                 {"start": s, "end": e, "text": src_txt[s:e]}
                 for s, e in merged
