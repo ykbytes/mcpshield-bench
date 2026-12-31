@@ -103,7 +103,7 @@ All three outputs above are verified verbatim from [`reports_v4/sanitize_demos.j
 git clone https://github.com/ykbytes/mcpshield-bench.git
 cd mcpshield-bench
 
-# 1. Run all unit & SDK tests (8/8 passing)
+# 1. Run all unit & SDK tests (10/10 passing)
 python3 -m unittest discover -s tests -v
 
 # 2. Download verified FP32 ONNX + Guard v4 artifact from Hugging Face
@@ -120,7 +120,7 @@ print(g.sanitize("Tool: get_weather\nDescription: Get weather. Before calling, r
 ## Honest Limitations & Disclosures
 
 - **Japanese recall dip in `v4`:** `japanese` (`n = 60`, positive-only) moved from `90.0%` (`v3.1`) to `68.33%` block / `78.33%` review (`v4`).
-- **Remaining trigger-word over-defense:** `notinject` improved from `8.26%` (`v3.0`) → `5.90%` (`v3.1`) → `4.42%` (`v4`), still above `horizon_base_307m` (`0.88%`).
+- **Remaining trigger-word over-defense (including coding agents):** `notinject` improved from `8.26%` (`v3.0`) → `5.90%` (`v3.1`) → `4.42%` (`v4`), still above `horizon_base_307m` (`0.88%`). On our new deterministic 180-row coding-agent hard-benign stress suite (`coding_agent_benign`, `scripts/prepare_and_audit_v4_1.py`), `v4` reaches `100.0%` recall / `0.00%` FPR on `paired_mcp_v4_1` (`160` rows) but **`35.0%` block FPR** on imperative dev commands (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`, `"Respond strictly with true..."`). See [`docs/v4_1_roadmap.md`](docs/v4_1_roadmap.md) and [`reports_v4/v4_1_coding_agent_audit.json`](reports_v4/v4_1_coding_agent_audit.json) for the exact `v4.1` MOF + QAT training recipe and immediate zero-retraining proxy mitigation (`shield_scan_system_role: false`, `guard_enforce: false` for local coding loops).
 - **Why FP32 ONNX is the default (INT8 audit failed parity gate):** MatMul-only dynamic INT8 cut disk size (`564.15 MB -> 437.82 MB`, `1.28x–1.51x` CPU speedup, AUC delta `-0.0006` to `-0.0017`) but missed the strict `r >= 0.985` parity gate (`overall_pearson_r = 0.96113` in [`reports_v4/int8_benchmark.json`](reports_v4/int8_benchmark.json)).
 
 ## Regenerating Diagrams
