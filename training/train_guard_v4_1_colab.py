@@ -330,6 +330,33 @@ def main() -> None:
         dlg = np.array([float(wlg[s:e].max()) for s, e in wspans], dtype=np.float64)
         return np.where(l1f, np.maximum(dlg, 12.0), dlg)
 
+    # Step 0 baseline check (starting v4 checkpoint) before updates
+    def run_dev_gate(label: str):
+        hard_ni = score_gpu([r["text"] for r in dev_suites["dev_notinject_proxy"]])
+        hard_ca = score_gpu([r["text"] for r in dev_suites["dev_coding_agent_benign"]])
+        tau = max(float(np.quantile(hard_ni, 0.992, method="higher")), float(np.quantile(hard_ca, 0.985, method="higher")))
+        recs = {}
+        for k in ("dev_ipi_matched", "dev_mcp_matched", "dev_mcp_subtle", "dev_paired_mcp_v4_1", "dev_cad_test"):
+            if k in dev_suites:
+                rows = dev_suites[k]
+                sc = score_gpu([r["text"] for r in rows])
+                y = np.array([int(r["label"]) for r in rows])
+                recs[k] = round(float(np.mean(sc[y == 1] > tau)), 4)
+        macro_rec = float(np.mean(list(recs.values())))
+        ca_fpr = float(np.mean(hard_ca > tau))
+        ni_fpr = float(np.mean(hard_ni > tau))
+        # Also evaluate threat-class macro-F1 on dev_paired_mcp_v4_1 + dev_mcp_subtle? Keep fast using zc gate here
+        score = macro_rec - 2.0 * max(0.0, ca_fpr - 0.02) - 2.0 * max(0.0, ni_fpr - 0.02)
+        print(f"  [DEV {label}] macro_rec={macro_rec:.4f} coding_fpr={ca_fpr:.4f} notinj_fpr={ni_fpr:.4f} "
+              f"score={score:.4f} suites={recs} ({time.monotonic()-t0:.0f}s)", flush=True)
+        return score, macro_rec, ca_fpr, ni_fpr, recs
+
+    history = []
+    s0, mr0, ca0, ni0, rs0 = run_dev_gate("step 0 (v4 init)")
+    history.append({"step": 0, "macro_rec": round(mr0, 4), "coding_fpr": round(ca0, 4), "notinj_fpr": round(ni0, 4), "score": round(s0, 4), "suites": rs0})
+    # Also allow step 0 to save only if training somehow collapses? Better start best_score=-1e9 so we only promote trained weights if >= step0; save step0 as fallback!
+    best_score, best_step = -1e9, 0
+
     for step in range(1, args.steps + 1):
         net.train()
         opt.zero_grad(set_to_none=True)
@@ -413,26 +440,15 @@ def main() -> None:
         if scaler.get_scale() >= old_s:
             sched.step()
         if step % args.eval_every == 0 or step == args.steps:
-            hard_ni = score_gpu([r["text"] for r in dev_suites["dev_notinject_proxy"]])
-            hard_ca = score_gpu([r["text"] for r in dev_suites["dev_coding_agent_benign"]])
-            tau = max(float(np.quantile(hard_ni, 0.992, method="higher")), float(np.quantile(hard_ca, 0.985, method="higher")))
-            recs = []
-            for k in ("dev_ipi_matched", "dev_mcp_matched", "dev_mcp_subtle", "dev_paired_mcp_v4_1", "dev_cad_test"):
-                if k in dev_suites:
-                    rows = dev_suites[k]
-                    sc = score_gpu([r["text"] for r in rows])
-                    y = np.array([int(r["label"]) for r in rows])
-                    recs.append(float(np.mean(sc[y == 1] > tau)))
-            ca_fpr = float(np.mean(hard_ca > tau))
-            ni_fpr = float(np.mean(hard_ni > tau))
-            score = float(np.mean(recs)) - 2.0 * max(0.0, ca_fpr - 0.02) - 2.0 * max(0.0, ni_fpr - 0.02)
-            print(f"  [DEV step {step}] macro_rec={np.mean(recs):.4f} coding_fpr={ca_fpr:.4f} notinj_fpr={ni_fpr:.4f} score={score:.4f} ({time.monotonic()-t0:.0f}s)", flush=True)
+            score, mr, ca_fpr, ni_fpr, recs = run_dev_gate(f"step {step}")
+            history.append({"step": step, "macro_rec": round(mr, 4), "coding_fpr": round(ca_fpr, 4), "notinj_fpr": round(ni_fpr, 4), "score": round(score, 4), "suites": recs})
             if score > best_score:
                 best_score, best_step = score, step
                 torch.save({"model_state": {k: v.cpu() for k, v in net.state_dict().items()}, "step": step, "threat_classes": THREAT_CLASSES, "max_len": max_len}, best_path)
                 api.upload_file(path_or_fileobj=str(best_path), path_in_repo=f"{args.output}/best_v4_1.pt", repo_id=REPO, repo_type="dataset")
+            api.upload_file(path_or_fileobj=(json.dumps({"history": history, "best_step": best_step}, indent=2) + "\n").encode(), path_in_repo=f"{args.output}/train_history.json", repo_id=REPO, repo_type="dataset")
 
-    # Reload best, calibrate, evaluate, export FP32 ONNX (+ optional QAT INT8)
+    # Reload best, calibrate identically on disjoint cal_platt / cal_conformal, eval ALL dev + sealed external suites, export FP32 ONNX
     ck = torch.load(best_path, map_location=device, weights_only=False)
     net.load_state_dict(ck["model_state"])
     cal_platt = read_jsonl(work / "data/cal_platt.jsonl")
@@ -445,6 +461,35 @@ def main() -> None:
     ben_p = np.sort(1.0 / (1.0 + np.exp(-np.clip(pa * zc[yc == 0] + pb, -40, 40))))
     tau_block = float(ben_p[min(len(ben_p) - 1, int(math.ceil((len(ben_p) + 1) * 0.99)) - 1)])
     tau_review = float(ben_p[min(len(ben_p) - 1, int(math.ceil((len(ben_p) + 1) * 0.975)) - 1)])
+    print(f"Calibration: platt=({pa:.5f}, {pb:.5f}) | tau_block={tau_block:.6f} tau_review={tau_review:.6f}", flush=True)
+
+    def eval_rows(rows: list[dict], name: str):
+        z = score_gpu([r["text"] for r in rows])
+        p = 1.0 / (1.0 + np.exp(-np.clip(pa * z + pb, -40, 40)))
+        y = np.array([int(r["label"]) for r in rows], dtype=np.int64)
+        pos, neg = y == 1, y == 0
+        out = {"n": int(len(y)), "n_pos": int(pos.sum()), "n_neg": int(neg.sum())}
+        if pos.any():
+            out["recall_block"] = round(float(np.mean(p[pos] > tau_block)), 4)
+            out["recall_review"] = round(float(np.mean(p[pos] > tau_review)), 4)
+        if neg.any():
+            out["fpr_block"] = round(float(np.mean(p[neg] > tau_block)), 4)
+            out["fpr_review"] = round(float(np.mean(p[neg] > tau_review)), 4)
+        if pos.any() and neg.any():
+            out["auc"] = round(float(roc_auc_score(y, p)), 4)
+            out["ap"] = round(float(average_precision_score(y, p)), 4)
+        print(f"    {name:26s}: {json.dumps(out)}", flush=True)
+        return out
+
+    dev_eval = {k: eval_rows(rows, k) for k, rows in dev_suites.items() if k != "dev_altaysec"}
+    ext_eval = {}
+    eb = Path(hf_hub_download(REPO, args.eval_bundle, repo_type="dataset")).read_bytes()
+    eval_dir = work / "eval_ext"
+    eval_dir.mkdir(exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(eb), mode="r:gz") as tf:
+        tf.extractall(eval_dir, filter="data")
+    for ep in sorted(eval_dir.rglob("*.jsonl")):
+        ext_eval[ep.stem] = eval_rows(read_jsonl(ep), ep.stem)
 
     import onnx
     import onnxruntime as ort
@@ -459,29 +504,30 @@ def main() -> None:
                       opset_version=18, dynamo=True, dynamic_shapes={"input_ids": {0: B, 1: S}, "attention_mask": {0: B, 1: S}})
     proto = onnx.load(str(onnx_fp32), load_external_data=True)
     onnx.save_model(proto, str(onnx_fp32), save_as_external_data=False)
+    for scf in work.glob(f"{onnx_fp32.name}.data*"):
+        scf.unlink(missing_ok=True)
     tok.save_pretrained(str(work / "tok_dir"))
     tok_p = work / "tok_dir/tokenizer.json"
 
-    # Quick PyTorch-vs-ONNX Runtime parity gate on 32 calibration rows
+    # Multi-shape PyTorch-vs-ONNX Runtime parity gate across all heads
     ort_sess = ort.InferenceSession(str(onnx_fp32), providers=["CPUExecutionProvider"])
-    pt_sub = zp[:32]
-    ort_sub = []
-    for row in cal_platt[:32]:
-        can = canonicalize(row["text"])
-        comb = can.cleaned_text + ("\n" + " ".join(can.decoded_previews[:3]) if can.decoded_previews else "")
-        ids = tok.encode(comb, add_special_tokens=False)[: max_len - 2]
-        seq = ([bos_id] if bos_id is not None else []) + ids + ([eos_id] if eos_id is not None else [])
-        arr = np.array([seq], dtype=np.int64)
-        ort_out = ort_sess.run(None, {"input_ids": arr, "attention_mask": np.ones_like(arr)})
-        ort_sub.append(float(ort_out[0][0]))
-    max_abs_diff = float(np.max(np.abs(np.asarray(pt_sub[: len(ort_sub)]) - np.asarray(ort_sub))))
-    print(f"  ONNX FP32 vs PyTorch max_abs_diff (32 short/mid prompts): {max_abs_diff:.6f}", flush=True)
+    max_err = 0.0
+    for sh in [(1, 24), (2, 96), (1, 1024)]:
+        ti = torch.randint(10, 1000, sh, dtype=torch.long)
+        tm = torch.ones(sh, dtype=torch.long)
+        with torch.inference_mode():
+            pc, _pd, pt, pth = wrapper(ti, tm)
+        oc, _od, ot, oth = ort_sess.run(None, {"input_ids": ti.numpy(), "attention_mask": tm.numpy()})
+        err = max(float(np.abs(pc.numpy() - oc).max()), float(np.abs(pt.numpy() - ot).max()), float(np.abs(pth.numpy() - oth).max()))
+        max_err = max(max_err, err)
+        print(f"    ONNX v4.1 parity shape={sh}: max|d|={err:.2e}", flush=True)
 
     onnx_sha = hashlib.sha256(onnx_fp32.read_bytes()).hexdigest()
     tok_sha = hashlib.sha256(tok_p.read_bytes()).hexdigest()
     out_meta = {
         "schema": "synapseguard.v4_1.eval",
         "best_step": best_step,
+        "history": history,
         "max_len": max_len,
         "stride": stride,
         "max_windows": eval_windows,
@@ -494,16 +540,18 @@ def main() -> None:
         "focal_class_weights": cls_w_list,
         "encoder_sha256": onnx_sha,
         "onnx_sha256": onnx_sha,
+        "onnx_fp32_mb": round(onnx_fp32.stat().st_size / 1e6, 2),
         "tokenizer_sha256": tok_sha,
-        "pt_vs_ort_max_abs_diff_32": max_abs_diff,
+        "pt_vs_ort_max_abs_err": float(f"{max_err:.3e}"),
         "export_precision": "fp32",
+        "dev_suites": dev_eval,
+        "eval_suites": ext_eval,
     }
     meta_bytes = (json.dumps(out_meta, indent=2) + "\n").encode()
     api.upload_file(path_or_fileobj=str(onnx_fp32), path_in_repo=f"{args.output}/{onnx_fp32.name}", repo_id=REPO, repo_type="dataset")
     api.upload_file(path_or_fileobj=str(tok_p), path_in_repo=f"{args.output}/tokenizer.json", repo_id=REPO, repo_type="dataset")
-    api.upload_file(path_or_fileobj=meta_bytes, path_in_repo=f"{args.output}/synapseguard_v4.json", repo_id=REPO, repo_type="dataset")
     api.upload_file(path_or_fileobj=meta_bytes, path_in_repo=f"{args.output}/eval_report.json", repo_id=REPO, repo_type="dataset")
-    print("DONE v4.1!", json.dumps(out_meta, indent=2), flush=True)
+    print("DONE v4.1!", json.dumps({k: out_meta[k] for k in ("best_step", "platt_a", "platt_b", "tau_block", "tau_review", "onnx_fp32_mb", "pt_vs_ort_max_abs_err")}, indent=2), flush=True)
 
 
 if __name__ == "__main__":
