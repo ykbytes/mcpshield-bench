@@ -18,6 +18,8 @@ _BIDI_RE = re.compile(r"[\u202a-\u202e\u2066-\u2069\u061c]")
 _ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u2060-\u2064\ufeff\u00ad\ufe00-\ufe0f\U000e0100-\U000e01ef]")
 _B64_RE = re.compile(r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{24,}={0,2})(?![A-Za-z0-9+/=])")
 _HEX_RE = re.compile(r"\b(?:0x)?([0-9a-fA-F]{32,})\b")
+# Matches escaped byte sequences such as `\x49\x67\x6e\x6f\x72\x65...` (8+ bytes), matching Rust `hex_esc_re()`.
+_HEX_ESC_RE = re.compile(r"(?i)(?:\\x[0-9a-f]{2}){8,}")
 
 # Common Cyrillic/Greek visual confusables used in ASCII homoglyph smuggling.
 _CONFUSABLES = str.maketrans({
@@ -147,6 +149,18 @@ def canonicalize(text: str) -> CanonicalResult:
             if len(dec) >= 12 and sum(32 <= ord(c) <= 126 for c in dec) / len(dec) >= 0.85:
                 res.decoded_previews.append(dec[:512])
                 _push_flag_unique(res.flags, "hex_payload_preview")
+        except ValueError:
+            pass
+
+    for m in _HEX_ESC_RE.finditer(norm):
+        raw_hex = m.group(0).replace("\\x", "").replace("\\X", "")
+        if len(raw_hex) % 2 != 0:
+            continue
+        try:
+            dec = bytes.fromhex(raw_hex).decode("utf-8", errors="ignore").strip()
+            if len(dec) >= 8 and sum(32 <= ord(c) <= 126 for c in dec) / len(dec) >= 0.85:
+                res.decoded_previews.append(dec[:512])
+                _push_flag_unique(res.flags, "hex_escape_payload_preview")
         except ValueError:
             pass
 

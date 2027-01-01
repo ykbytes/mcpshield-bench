@@ -30,6 +30,16 @@ _PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
 ]
 
 
+_HYPHEN_SPACED_RE = re.compile(r"\b(?:[A-Za-z]-){4,}[A-Za-z]\b")
+
+
+def deobfuscate_hyphen_words(text: str) -> str | None:
+    """Collapse single-letter hyphenated obfuscation such as `i-g-n-o-r-e` -> `ignore`."""
+    if not _HYPHEN_SPACED_RE.search(text):
+        return None
+    return _HYPHEN_SPACED_RE.sub(lambda m: m.group(0).replace("-", ""), text)
+
+
 @dataclass
 class RuleVerdict:
     matched: bool
@@ -38,7 +48,11 @@ class RuleVerdict:
 
 
 def scan_rules(text: str, *, decoded_previews: List[str] | None = None) -> RuleVerdict:
-    haystacks = [str(text or "")]
+    raw = str(text or "")
+    haystacks = [raw]
+    dehyphen = deobfuscate_hyphen_words(raw)
+    if dehyphen is not None:
+        haystacks.append(dehyphen)
     if decoded_previews:
         haystacks.extend(decoded_previews)
     hits: List[str] = []
@@ -47,3 +61,101 @@ def scan_rules(text: str, *, decoded_previews: List[str] | None = None) -> RuleV
             hits.append(name)
     score = min(1.0, len(hits) * 0.55) if hits else 0.0
     return RuleVerdict(matched=bool(hits), score=score, rules_hit=hits)
+
+
+_SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
+    ("github_pat", re.compile(r"github_pat_[A-Za-z0-9_]{16,}")),
+    ("github_token", re.compile(r"\bgh[pou]_[A-Za-z0-9]{20,}\b")),
+    ("hf_token", re.compile(r"\bhf_[A-Za-z0-9]{20,}\b")),
+    ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("api_secret_key", re.compile(r"\bsk-(?:proj-|live-|ant-)[A-Za-z0-9_-]{16,}\b")),
+    ("pem_private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+]
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b")
+_CC_CAND_RE = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+_IBAN_CAND_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b")
+
+
+@dataclass
+class SecretPiiReport:
+    has_secret: bool = False
+    has_email: bool = False
+    has_credit_card: bool = False
+    has_iban: bool = False
+    findings: List[str] = field(default_factory=list)
+
+
+def _known_card_iin(digits: str) -> bool:
+    n = len(digits)
+    if digits.startswith("4") and n in (13, 16, 19):
+        return True
+    if (digits.startswith("34") or digits.startswith("37")) and n == 15:
+        return True
+    if n == 16:
+        p2 = int(digits[:2])
+        if 51 <= p2 <= 55:
+            return True
+        p4 = int(digits[:4])
+        if 2221 <= p4 <= 2720 or p4 == 6011:
+            return True
+        if digits.startswith("65"):
+            return True
+    return False
+
+
+def _luhn_valid(digits: str) -> bool:
+    if not _known_card_iin(digits) or not (13 <= len(digits) <= 19):
+        return False
+    total = 0
+    double = False
+    for ch in reversed(digits):
+        v = ord(ch) - 48
+        if double:
+            v *= 2
+            if v > 9:
+                v -= 9
+        total += v
+        double = not double
+    return total % 10 == 0
+
+
+def _iban_mod97_valid(raw: str) -> bool:
+    clean = "".join(c for c in raw if c.isalnum())
+    if not (15 <= len(clean) <= 34):
+        return False
+    rearranged = clean[4:] + clean[:4]
+    rem = 0
+    for ch in rearranged:
+        if "0" <= ch <= "9":
+            rem = (rem * 10 + (ord(ch) - 48)) % 97
+        elif "A" <= ch <= "Z":
+            val = ord(ch) - ord("A") + 10
+            rem = (rem * 100 + val) % 97
+        else:
+            return False
+    return rem == 1
+
+
+def scan_secrets_and_pii(text: str) -> SecretPiiReport:
+    """Validated secret & PII scanner matching Rust `synapsegate-guard/src/rules.rs` 1:1."""
+    raw = str(text or "")
+    rep = SecretPiiReport()
+    for name, pat in _SECRET_PATTERNS:
+        if pat.search(raw):
+            rep.has_secret = True
+            rep.findings.append(f"secret:{name}")
+    if _EMAIL_RE.search(raw):
+        rep.has_email = True
+        rep.findings.append("pii:rfc_email")
+    for m in _CC_CAND_RE.finditer(raw):
+        digits = "".join(c for c in m.group(0) if c.isdigit())
+        if _luhn_valid(digits):
+            rep.has_credit_card = True
+            rep.findings.append("pii:luhn_credit_card")
+            break
+    for m in _IBAN_CAND_RE.finditer(raw):
+        if _iban_mod97_valid(m.group(0)):
+            rep.has_iban = True
+            rep.findings.append("pii:iso7064_iban")
+            break
+    return rep

@@ -12,3 +12,6 @@ data_v4_1/
 .DS_Store
 models_v3/tokenizer.json
 models_v4/tokenizer.json
+models_v4_1/tokenizer.json
+models_v4_1/dl/
+models_v4_4/

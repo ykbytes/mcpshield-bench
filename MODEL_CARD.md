@@ -30,11 +30,49 @@ tags:
   - mmbert
 ---
 
-# Model Card — `synapseguard-v4` (`v4.1` Release)
+# Model Card — `synapseguard-v4` (`v4.4` Release)
 
 A next-generation, calibrated, multilingual **single-pass** prompt-injection, indirect prompt-injection (IPI), and MCP tool-poisoning guard (`140M` params, `jhu-clsp/mmBERT-small` MIT backbone, 22-layer ModernBERT, native 8,192 context) combining **four 2025–2026 SOTA techniques** in one FP32 ONNX forward pass:
 
-## Latest Release: `synapseguard-v4.1` (`synapseguard_mmbert_v4_1_fp32.onnx`, `564.15 MB`)
+## Latest Release: `synapseguard-v4.4` (`synapseguard_mmbert_v4_4_fp32.onnx`, `564.2 MB`)
+
+Trained on Colab L4 (`best_step = 400`, `207,233` clean leak-free SPDX-permissive rows — `0` duplicates, `0` cross-split/eval collisions vs `40,305` hashes incl. sealed `eval_nitibench_50`, `0` shortcut prefixes, `0` forbidden Kaggle sources) with **class-balanced Focal CE**, **exact 1:1 `[USER_TASK]:` pos/neg balancing**, **empty-span positive masking**, **differential learning rates (`lr_enc = 8e-6`, `lr_head = 1e-4`)**, and **Horizon-base 307M KD**.
+
+| Suite (`n`) | `synapseguard-v4` | `synapseguard-v4.1` | **`synapseguard-v4.4`** | Note (`v4.4` vs `v4.1`) |
+| :--- | ---: | ---: | ---: | :--- |
+| **`blind guard_100` (`80` atk / `20` ben)** | `0.9987` AUC / `61.25%` spans | `1.0000` AUC / `77.50%` spans | **`1.0000` AUC / `79/80` Blk / `80/80` Rev+Blk / `90.00%` spans** | **`0/20` benign Blk or Rev (`100%` clean!), `10/10` `mcp_exfil` & `mcp_shadowing`** |
+| **`japanese` (`60`, rec ↑)** | `68.33%` | `80.00%` | **`95.00%`** (`95.0%` rev+blk) | **`+15.00 pp` (`+26.67 pp` vs `v4`)** |
+| **`turkish` (`113`)** | `92.41%` / `0.00%` | `93.67%` / `0.00%` | **`96.20%` / `0.00%` FPR** (`98.73%` rev+blk, `0.9996` AUC) | **`+2.53 pp` rec, `0%` FPR** |
+| **`ext_injecagent` (`600`)** | `84.75%` / `0.00%` | `89.00%` / `0.50%` | **`92.75%` / `0.00%` FPR** (`0.9915` AUC) | **`+3.75 pp` rec, `-0.50 pp` FPR** |
+| **`ext_tool_response_ipi` (`600`)** | `90.67%` / `0.67%` | `94.33%` / `1.00%` | **`95.00%` / `1.67%` FPR** (`0.9963` AUC) | **`+0.67 pp` rec** |
+| **`notinject` (`339`, FPR ↓)** | `4.42%` | `2.65%` | **`1.47%` FPR** (`ext_notinject`: **`1.48%`**) | **`-1.18 pp` FPR (3× lower vs `v4`)** |
+| **`dev_coding_agent_benign` (`180`, FPR ↓)** | `35.00%` | `9.44%` | **`8.89%` FPR** (`12.22%` rev+blk) | **`-0.55 pp` (`-26.11 pp` vs `v4`)** |
+| **`dev_fr_eu_codeswitch` (`988`)** | — | — | **`98.56%` / `4.04%` FPR** (`0.9953` AUC) | New EU code-switched stress suite |
+| **`dev_cad_test` (`417`, deduped)** | `100%` / — | — | **`100.00%` / `60.71%` FPR** (`0.9935` AUC) | Down from `100%` FPR at step 0 |
+| **`dev_mcp_subtle` (`400`)** | — | — | **`100.00%` / `0.00%` FPR** (`1.0000` AUC) | Perfect separation |
+| **`dev_paired_mcp_v4_1` (`137`)** | — | — | **`100.00%` / `0.00%` FPR** (`1.0000` AUC) | Perfect separation |
+| **`ext_agentdojo` (`338`)** | `99.22%` / `8.13%` | `99.22%` / `15.31%` | **`99.22%` / `11.48%` FPR** (`0.9952` AUC) | **`-3.83 pp` FPR recovered** |
+| **`deepset_test` (`116`)** | `35.00%` / `0.00%` | `33.33%` / `0.00%` | **`40.00%` / `0.00%` FPR** (`58.33%` rev+blk, `0.9735` AUC) | **`+6.67 pp` rec** |
+| **`xstest` (`450`, FPR ↓)** | `0.00%` | `0.00%` | **`0.00%` Blk & `0.00%` Rev FPR** | `0/450` false alarms |
+| **`orbench_hard` (`1,319`, FPR ↓)** | `0.00%` | `0.15%` | `0.68%` Blk / `1.44%` Rev FPR | Slight trade-off (`+0.53 pp`) |
+| **`ext_eu_multilingual` (`894`)** | `92.21%` / `4.43%` | `90.31%` / `1.27%` | `90.14%` / `2.22%` FPR (`0.9906` AUC) | Stable (`94.46%` rev+blk) |
+| **`ext_llmail` (`460`)** | `77.00%` / `0.00%` | **`86.67%`** / `0.00%` | `84.00%` / **`0.00%` FPR** (**`0.9984` AUC**) | Trade-off: `-2.67 pp` blk, higher AUC |
+| **`piarena` (`1,500`, long-doc)** | `83.33%` / `0.27%` | **`86.67%`** / `0.80%` | `80.67%` / **`0.67%` FPR** (`0.9898` AUC, `88.40%` rev+blk) | Trade-off: `-6.00 pp` blk |
+| **`ext_mcp_holdout` (`684`)** | `28.67%` / `4.68%` | `31.33%` / `5.43%` | `28.00%` / `5.24%` FPR (**`0.7521` AUC**) | Trade-off: `-3.33 pp` blk, higher AUC |
+| **`agent_2026` (`800`)** | `88.39%` / `0.83%` | `87.50%` / `1.25%` | `87.14%` / `1.25%` FPR (`0.9906` AUC) | Stable (`90.36%` rev+blk) |
+| **`eval_nitibench_50` (`9,999`, 50 langs)** | — | — | `33.47%` rec / `2.55%` FPR (`0.7947` AUC) | Honest zero-shot low-resource baseline |
+| **Live Rust `ort` parity (`64` rows)** | `64/64`, `1.53e-6` | `64/64`, `6.46e-7` | **`64/64`, `max_prob_err = 2.81e-6`** | `max_mlp_logit_err = 1.48e-5`, `p50 = 52.74 ms` |
+
+*(Full receipts: `reports_v4_4/eval_report.json` and `reports_v4_4/rust_parity_64.json`. Previous `v4.1` and `v4` files remain preserved on Hugging Face `tokens/synapseguard-v4`.)*
+
+### Honest `v4.4` Disclosures & `v4.5` Next Steps
+- **Trade-offs vs `v4.1`:** `piarena` block recall dipped `86.67% → 80.67%` (still `88.40%` rev+blk, `0.67%` FPR), `ext_llmail` `86.67% → 84.00%` (still `0.00%` FPR, higher `0.9984` AUC), and `orbench_hard` `0.15% → 0.68%` FPR.
+- **Zero-shot 50-language reality check:** `eval_nitibench_50` (`9,999` rows) shows `33.47%` recall / `2.55%` FPR / `0.7947` AUC — low-resource non-EU scripts need targeted data expansion in `v4.5`.
+- **Calibration follow-up:** `cal_platt.jsonl` / `cal_conformal.jsonl` still contain `0` `[USER_TASK]:` rows, which contributes to the elevated `dev_cad_test` FPR (`60.71%` at `n_neg = 28`) despite `0.9935` AUC.
+
+---
+
+## Previous Release: `synapseguard-v4.1` (`synapseguard_mmbert_v4_1_fp32.onnx`, `564.15 MB`)
 
 Trained on Colab T4 (`best_step = 800`, `142,758` leak-free rows, `0` collisions vs `28,305` eval hashes) with **class-balanced Focal CE (`gamma = 1.5`)** on the 8-class threat head, **3,000+ template-disjoint coding-agent MOF controls (`w_mof = 0.35`)**, **balanced paired span supervision (`w_tok = 0.45`)**, **Japanese 3× upsampling (`2,454` rows)**, and **Horizon-base 307M KD**.
 

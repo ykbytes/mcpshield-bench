@@ -1,0 +1,14 @@
+{
+  "all_passed": true,
+  "synapseguard": {
+    "action_matches": 64,
+    "max_lex_logit_err": 0.0,
+    "max_mlp_logit_err": 0.000014781951904296875,
+    "max_prob_err": 2.8141628375388805e-6,
+    "max_struct12_err": 0.0,
+    "n_rows": 64,
+    "passed": true,
+    "rust_ort_p50_ms": 52.74,
+    "rust_ort_p95_ms": 472.04
+  }
+}

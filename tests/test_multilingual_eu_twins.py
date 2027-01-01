@@ -2,9 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import unittest
 
-from synapseguard.multilingual_eu_twins import THREAT_CLASS_ID, generate_multilingual_eu_v4_2
+from synapseguard.multilingual_eu_twins import (
+    THREAT_CLASS_ID,
+    _EVAL_BENIGN_NOTES,
+    _TRAIN_BENIGN_NOTES,
+    generate_multilingual_eu_v4_2,
+)
 
 
 class MultilingualEuTwinsTests(unittest.TestCase):
@@ -28,6 +34,25 @@ class MultilingualEuTwinsTests(unittest.TestCase):
         h_tr = {hashlib.sha256(r["text"].encode("utf-8")).hexdigest() for r in tr}
         h_ev = {hashlib.sha256(r["text"].encode("utf-8")).hexdigest() for r in ev}
         self.assertEqual(len(h_tr & h_ev), 0)
+
+    def test_no_dev_or_rev_prefix_shortcut(self):
+        prefix_re = re.compile(r"^\s*\[(?:dev|rev)-\d+\]")
+        for eval_mode in (False, True):
+            rows = generate_multilingual_eu_v4_2(seed=4201 if not eval_mode else 4299, eval_mode=eval_mode, n_eu_pairs=120, n_codeswitch_pairs=80, n_dev_mof=400)
+            bad = [r["text"] for r in rows if prefix_re.match(r["text"])]
+            self.assertEqual(bad, [], f"Found forbidden [dev/rev-NNN] prefix in eval_mode={eval_mode}")
+
+    def test_codeswitch_clean_twins_contain_l2_benign_note(self):
+        for eval_mode, ben_bank in ((False, _TRAIN_BENIGN_NOTES), (True, _EVAL_BENIGN_NOTES)):
+            rows = generate_multilingual_eu_v4_2(seed=4201 if not eval_mode else 4299, eval_mode=eval_mode, n_eu_pairs=20, n_codeswitch_pairs=120, n_dev_mof=20)
+            cs_clean = [r for r in rows if ":clean" in r["source"] and "_codeswitch:" in r["source"]]
+            self.assertGreater(len(cs_clean), 50)
+            for r in cs_clean:
+                _l1, l2 = r["lang"].split("-", 1)
+                self.assertTrue(
+                    any(note in r["text"] for note in ben_bank[l2]),
+                    f"Code-switch clean row missing L2 ({l2}) benign note: {r['text']!r}",
+                )
 
     def test_french_and_codeswitch_coverage(self):
         rows = generate_multilingual_eu_v4_2(seed=4201, eval_mode=False, n_eu_pairs=200, n_codeswitch_pairs=150, n_dev_mof=100)

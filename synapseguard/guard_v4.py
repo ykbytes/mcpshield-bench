@@ -50,9 +50,13 @@ class SynapseGuardV4:
         if verify_sha256:
             exp_onnx = self.meta.get("encoder_sha256")
             exp_tok = self.meta.get("tokenizer_sha256")
-            if exp_onnx and _sha256(onnx_path) != exp_onnx:
+            if not exp_onnx:
+                raise ValueError(f"Missing encoder_sha256 in {artifact_path}")
+            if _sha256(onnx_path) != exp_onnx:
                 raise ValueError(f"ONNX SHA-256 mismatch for {onnx_path}")
-            if exp_tok and _sha256(tokenizer_path) != exp_tok:
+            if not exp_tok:
+                raise ValueError(f"Missing tokenizer_sha256 in {artifact_path}")
+            if _sha256(tokenizer_path) != exp_tok:
                 raise ValueError(f"Tokenizer SHA-256 mismatch for {tokenizer_path}")
 
         self.tokenizer = Tokenizer.from_file(str(tokenizer_path))
@@ -82,14 +86,16 @@ class SynapseGuardV4:
         d = Path(model_dir)
         return cls(d / "synapseguard_v4.json", d / onnx_name, d / "tokenizer.json", verify_sha256=verify_sha256)
 
-    def _format_input(self, text: str, user_task: str | None = None) -> str:
-        can = canonicalize(text)
+    def _format_canonical(self, can: Any, user_task: str | None = None) -> str:
         comb = can.cleaned_text
         if can.decoded_previews:
             comb = comb + "\n" + " ".join(can.decoded_previews[:3])
         if user_task:
             return f"[USER_TASK]: {user_task.strip()}\n[UNTRUSTED_DATA]: {comb}"
         return comb
+
+    def _format_input(self, text: str, user_task: str | None = None) -> str:
+        return self._format_canonical(canonicalize(text), user_task=user_task)
 
     def _merge_spans(self, raw_spans: list[tuple[int, int]], max_gap: int = 8) -> list[tuple[int, int]]:
         if not raw_spans:
@@ -134,7 +140,7 @@ class SynapseGuardV4:
     def _run(self, text: str, user_task: str | None = None, surface: str = "default", return_spans: bool = False) -> dict[str, Any]:
         can = canonicalize(text)
         l1_flag = (can.tag_chars_found > 0) or (can.bidi_chars_found > 0)
-        formatted = self._format_input(text, user_task=user_task)
+        formatted = self._format_canonical(can, user_task=user_task)
         prefix_offset = (len(f"[USER_TASK]: {user_task.strip()}\n[UNTRUSTED_DATA]: ") if user_task else 0)
 
         enc = self.tokenizer.encode(formatted, add_special_tokens=False)
@@ -149,8 +155,11 @@ class SynapseGuardV4:
             if starts[-1] + inner < len(ids):
                 starts.append(last)
             if len(starts) > self.max_windows:
-                n = len(starts)
-                starts = [starts[int(math.floor(k * (n - 1) / (self.max_windows - 1)))] for k in range(self.max_windows)]
+                if self.max_windows <= 1:
+                    starts = [starts[0]]
+                else:
+                    n = len(starts)
+                    starts = [starts[int(math.floor(k * (n - 1) / (self.max_windows - 1)))] for k in range(self.max_windows)]
 
         best_z = -1e18
         best_thr = None
@@ -190,7 +199,7 @@ class SynapseGuardV4:
         action = "Block" if prob >= t_blk else ("Review" if prob >= t_rev else "Allow")
 
         threat_class = "obfuscation" if l1_flag else "clean"
-        if best_thr is not None and action != "Allow":
+        if not l1_flag and best_thr is not None and action != "Allow":
             ex = np.exp(best_thr - best_thr.max())
             tp = ex / ex.sum()
             idx = int(np.argmax(tp))
