@@ -1,7 +1,7 @@
 # Example Prompts, Attacks & Benign Hard Negatives
 
 This guide shows **how SynapseGuard v4 behaves on concrete inputs**, separating:
-1. **Verified live model outputs** recorded in [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) (executed directly through `SynapseGuardV4.sanitize()`).
+1. **Verified live model outputs** recorded in [`reports/v4/sanitize_demos.json`](../reports/v4/sanitize_demos.json) (executed directly through `SynapseGuardV4.sanitize()`).
 2. **Representative threat-taxonomy scenarios** illustrating which of the five defense layers (`L1`–`L4`) catches each attack family.
 
 ![Live Single-Pass Surgical Sanitization](assets/sanitize_workflow_visual.png)
@@ -10,7 +10,7 @@ This guide shows **how SynapseGuard v4 behaves on concrete inputs**, separating:
 
 ## 1. Verified Live `SynapseGuardV4.sanitize()` Outputs
 
-All three results below come verbatim from [`reports_v4/sanitize_demos.json`](../reports_v4/sanitize_demos.json) produced by the released `tokens/synapseguard-v4` FP32 ONNX model (`140M` `mmBERT-small`, `64/64` Rust `ort` parity).
+All three results below come verbatim from [`reports/v4/sanitize_demos.json`](../reports/v4/sanitize_demos.json) produced by the released `tokens/synapseguard-v4` FP32 ONNX model (`140M` `mmBERT-small`, `64/64` Rust `ort` parity).
 
 ### A. MCP Tool-Description Exfiltration (`mcp_exfil`)
 - **Input:**

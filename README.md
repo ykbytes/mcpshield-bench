@@ -112,7 +112,7 @@ See [`docs/examples_and_attacks.md`](docs/examples_and_attacks.md) for real exam
 ### 11-Model Sealed Competitor Panel (`v3.1` vs 7 Pinned OSS Rivals)
 ![11-Model Sealed Benchmark Panel — SynapseGuard v3.1 vs Pinned OSS Competitors](docs/assets/sealed_leaderboard_v3_vs_rivals.png)
 
-Evaluated under identical frozen `1%` conformal thresholding (`cal_conformal`, `n = 1,597`, [`reports_v3/guard_v3_panel_table.md`](reports_v3/guard_v3_panel_table.md)):
+Evaluated under identical frozen `1%` conformal thresholding (`cal_conformal`, `n = 1,597`, [`reports/v3/guard_v3_panel_table.md`](reports/v3/guard_v3_panel_table.md)):
 
 | Model | Reg Macro Rec | Reg Macro AUC | Sealed Macro Rec | Sealed Macro AUC | PIArena Rec | NotInject FPR ↓ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -126,7 +126,7 @@ Evaluated under identical frozen `1%` conformal thresholding (`cal_conformal`, `
 | `protectai_v2_184m` (`184M`) | `8.23%` | `0.7656` | `1.36%` | `0.6815` | `0.00%` | `1.18%` |
 
 ### Why FP32 ONNX Is the Default & Full Receipts
-- MatMul-only dynamic INT8 cut disk size (`564.15 → 437.82 MB`) but failed our strict `r ≥ 0.985` parity gate (`overall_pearson_r = 0.96113` in [`reports_v4/int8_benchmark.json`](reports_v4/int8_benchmark.json)).
+- MatMul-only dynamic INT8 cut disk size (`564.15 → 437.82 MB`) but failed our strict `r ≥ 0.985` parity gate (`overall_pearson_r = 0.96113` in [`reports/v4/int8_benchmark.json`](reports/v4/int8_benchmark.json)).
 - Same-generator holdouts (`dev_subtle_holdout = 100%`, `dev_fr_eu_codeswitch = 100%`) are **not** cited as standalone proof of wild generalization; see [`MODEL_CARD.md`](MODEL_CARD.md) for full overfitting & trade-off disclosures.
 
 </details>

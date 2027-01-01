@@ -12,8 +12,8 @@ def _read_json(path: Path) -> dict | None:
 
 
 def build_scorecard(root: Path) -> Path:
-    r3 = root / "reports_v3"
-    r2 = root / "reports_v2"
+    r3 = root / "reports/v3"
+    r2 = root / "reports/v2"
     payload = {
         "panel_stats": _read_json(r3 / "guard_v3_panel_stats.json"),
         "v3_eval": _read_json(r3 / "eval_report.json"),
@@ -133,7 +133,7 @@ def build_scorecard(root: Path) -> Path:
     </div>
   </div>
 
-  <footer>Generated strictly from measured <code>reports_v3/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0 / MIT</footer>
+  <footer>Generated strictly from measured <code>reports/v3/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0 / MIT</footer>
 </div>
 
 <script>

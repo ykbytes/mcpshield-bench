@@ -5,7 +5,7 @@
 #   - Passes training arguments via an uploaded JSON config file (zero shell-to-Python heredoc injection).
 #   - Supports `--dry-run` and `--smoke` flags plus optional `--backbone` (verified MIT allowlist only).
 #   - Allocates a uniquely named session (sg-v45-<utc>-<pid>) and guarantees cleanup via `trap cleanup EXIT`.
-#   - Writes `reports_v4_5/latest_v4_5_prefix.txt` only AFTER Colab session provisioning succeeds.
+#   - Writes `reports/v4_5/latest_v4_5_prefix.txt` only AFTER Colab session provisioning succeeds.
 set -euo pipefail
 set +x
 
@@ -200,8 +200,8 @@ if ! timeout 45 "$COLAB" new -s "$SESSION" --gpu "$GPU_PREF"; then
   "$COLAB" new -s "$SESSION" --gpu T4
 fi
 
-mkdir -p "$REPO_ROOT/reports_v4_5"
-printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports_v4_5/latest_v4_5_prefix.txt"
+mkdir -p "$REPO_ROOT/reports/v4_5"
+printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports/v4_5/latest_v4_5_prefix.txt"
 
 "$COLAB" upload -s "$SESSION" "$HOME/.cache/huggingface/token" "/content/.hf_tok"
 "$COLAB" upload -s "$SESSION" "$CFG_JSON" "/content/v45_cfg.json"

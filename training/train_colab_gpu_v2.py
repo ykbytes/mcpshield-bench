@@ -359,8 +359,8 @@ def main() -> None:
     from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
-    model_dir = args.repo_root / "models_v2"
-    report_dir = args.repo_root / "reports_v2"
+    model_dir = args.repo_root / "archive/models_v2"
+    report_dir = args.repo_root / "reports/v2"
     model_dir.mkdir(parents=True, exist_ok=True)
     report_dir.mkdir(parents=True, exist_ok=True)
 
@@ -678,7 +678,7 @@ def main() -> None:
         "fp32_vs_int8_max_prob_diff": round(q_max_diff, 5),
         "suites": suites_out,
     }, indent=2) + "\n", encoding="utf-8")
-    print("\nDONE! Saved models_v2/{mcpshield_granite_v2_fp32.onnx,mcpshield_granite_v2_int8.onnx,tokenizer.json,synapseguard_v2.json} & reports_v2/synapseguard_v2_gpu_eval.json", flush=True)
+    print("\nDONE! Saved archive/models_v2/{mcpshield_granite_v2_fp32.onnx,mcpshield_granite_v2_int8.onnx,tokenizer.json,synapseguard_v2.json} & reports/v2/synapseguard_v2_gpu_eval.json", flush=True)
 
 
 if __name__ == "__main__":

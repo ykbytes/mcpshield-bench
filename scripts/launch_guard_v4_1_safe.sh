@@ -20,8 +20,8 @@ OUT_PREFIX="frontier/pilot-v4_1/v4_1-mmbert-focal-s${SEED}-$(date -u +%Y%m%dT%H%
 SESSION="sg-v41-${RANDOM}"
 COLAB="$HOME/.local/bin/colab"
 
-mkdir -p "$REPO_ROOT/reports_v4_1"
-printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports_v4_1/latest_v4_1_prefix.txt"
+mkdir -p "$REPO_ROOT/reports/v4_1"
+printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports/v4_1/latest_v4_1_prefix.txt"
 echo "Launching SynapseGuard v4.1 | session=${SESSION} | gpu=${GPU_PREF} | steps=${STEPS} | output=${OUT_PREFIX}"
 
 BOOT_PY=$(mktemp /tmp/v41_boot_XXXXXX.py)

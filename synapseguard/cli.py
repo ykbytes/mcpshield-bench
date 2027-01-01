@@ -27,7 +27,7 @@ def main() -> None:
     p_eval.add_argument("--classifier-json", default=None)
     p_eval.add_argument("--onnx-model", default=None)
     p_eval.add_argument("--tokenizer", default=None)
-    p_eval.add_argument("--out", default="reports_v2/eval_report.json")
+    p_eval.add_argument("--out", default="reports/v2/eval_report.json")
 
     args = ap.parse_args()
     if args.cmd == "build":

@@ -52,8 +52,8 @@ if ! timeout 40 "$COLAB" new -s "$SESSION" --gpu "$GPU_PREF"; then
 fi
 
 # Record output prefix only AFTER provisioning succeeds.
-mkdir -p "$REPO_ROOT/reports_v4_4"
-printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports_v4_4/latest_v4_4_prefix.txt"
+mkdir -p "$REPO_ROOT/reports/v4_4"
+printf '%s\n' "$OUT_PREFIX" > "$REPO_ROOT/reports/v4_4/latest_v4_4_prefix.txt"
 
 python3 - "$CFG_JSON" "$BUNDLE" "$SHA256" "$EVAL_BUNDLE" "$NITIBENCH_PATH" "$INIT_CKPT" "$OUT_PREFIX" "$STEPS" "$EVAL_EVERY" "$LR_ENC" "$LR_HEAD" "$SEED" <<'PYCFG'
 import json, sys

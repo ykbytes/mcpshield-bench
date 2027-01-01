@@ -74,7 +74,7 @@ def main() -> None:
             "fpr_block": round(mcp_fp / max(1, mcp_fp + mcp_tn), 4),
         },
     }
-    rep_path = ROOT / "reports_v4" / "v4_1_coding_agent_audit.json"
+    rep_path = ROOT / "reports/v4" / "v4_1_coding_agent_audit.json"
     rep_path.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

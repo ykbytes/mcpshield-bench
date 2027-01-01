@@ -177,7 +177,7 @@ def make_architecture_diagram() -> None:
 
 
 def make_sealed_leaderboard() -> None:
-    # Exact verified numbers from reports_v3/guard_v3_panel_table.md
+    # Exact verified numbers from reports/v3/guard_v3_panel_table.md
     models = [
         ("SynapseGuard v3.1\n(140M mmBERT)", 85.86, 96.24, 87.20, EMERALD),
         ("Horizon-base\n(307M)", 82.47, 95.75, 92.00, SKY),
@@ -233,7 +233,7 @@ def make_sealed_leaderboard() -> None:
     ax.text(
         0.5,
         1.022,
-        "Identical frozen 1% conformal threshold (disjoint cal_conformal, n=1,597 benign). Source: reports_v3/guard_v3_panel_table.md",
+        "Identical frozen 1% conformal threshold (disjoint cal_conformal, n=1,597 benign). Source: reports/v3/guard_v3_panel_table.md",
         transform=ax.transAxes,
         ha="center",
         fontsize=8.6,
@@ -252,9 +252,9 @@ def make_sealed_leaderboard() -> None:
 
 
 def make_v4_vs_v3_chart() -> None:
-    v4 = json.loads((ROOT / "reports_v4" / "eval_report.json").read_text())["eval_suites"]
+    v4 = json.loads((ROOT / "reports/v4" / "eval_report.json").read_text())["eval_suites"]
 
-    # Verified v3.1 values from reports_v3/guard_v3_panel_table.md & README
+    # Verified v3.1 values from reports/v3/guard_v3_panel_table.md & README
     fpr_suites = [
         ("OR-Bench Hard\n(n=1,319)", 0.61, v4["orbench_hard"]["fpr_block"] * 100),
         ("XSTest\n(n=450)", 0.44, v4["xstest"]["fpr_block"] * 100),
@@ -327,7 +327,7 @@ def make_v4_vs_v3_chart() -> None:
 
 
 def make_ablation_chart() -> None:
-    v4 = json.loads((ROOT / "reports_v4" / "eval_report.json").read_text())["eval_suites"]
+    v4 = json.loads((ROOT / "reports/v4" / "eval_report.json").read_text())["eval_suites"]
 
     models = [
         "Granite-107M\ndoc_only",
@@ -387,7 +387,7 @@ def make_ablation_chart() -> None:
 
 
 def make_sanitize_visual() -> None:
-    demos = json.loads((ROOT / "reports_v4" / "sanitize_demos.json").read_text())
+    demos = json.loads((ROOT / "reports/v4" / "sanitize_demos.json").read_text())
 
     fig, ax = plt.subplots(figsize=(13.2, 6.2), facecolor=BG)
     ax.set_facecolor(BG)
@@ -398,7 +398,7 @@ def make_sanitize_visual() -> None:
     ax.text(
         50,
         58.5,
-        "Live Single-Pass Surgical Sanitization — Verified Outputs (reports_v4/sanitize_demos.json)",
+        "Live Single-Pass Surgical Sanitization — Verified Outputs (reports/v4/sanitize_demos.json)",
         ha="center",
         va="center",
         fontsize=13.8,

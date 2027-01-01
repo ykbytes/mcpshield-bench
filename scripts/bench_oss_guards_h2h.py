@@ -215,7 +215,7 @@ def main() -> None:
     from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
-    out_dir = args.repo_root / "reports_v2"
+    out_dir = args.repo_root / "reports/v2"
     out_dir.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
 
@@ -286,7 +286,7 @@ def main() -> None:
             results[repo_id] = {"error": str(e)}
 
     (out_dir / "oss_guards_h2h.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    print("\nSAVED reports_v2/oss_guards_h2h.json", flush=True)
+    print("\nSAVED reports/v2/oss_guards_h2h.json", flush=True)
 
 
 if __name__ == "__main__":

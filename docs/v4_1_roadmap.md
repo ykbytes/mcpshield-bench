@@ -1,11 +1,11 @@
 # SynapseGuard Guard v4.1 — Completed Training, Sealed Eval & Live Rust Parity
 
 > **Status: COMPLETED & PUBLISHED (`v4.1` released to [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4)).**
-> Trained on Colab T4 (`best_step = 800`, `564.15 MB` FP32 ONNX, `pt_vs_ort_max_abs_err = 2.604e-4`), live Rust `ort` parity **`64/64` (`max_prob_err = 6.46e-7`, `max_mlp_logit_err = 8.58e-6`)**. Full verified results: [`reports_v4_1/eval_report.json`](../reports_v4_1/eval_report.json), [`reports_v4_1/rust_parity_64.json`](../reports_v4_1/rust_parity_64.json), and [`MODEL_CARD.md`](../MODEL_CARD.md).
+> Trained on Colab T4 (`best_step = 800`, `564.15 MB` FP32 ONNX, `pt_vs_ort_max_abs_err = 2.604e-4`), live Rust `ort` parity **`64/64` (`max_prob_err = 6.46e-7`, `max_mlp_logit_err = 8.58e-6`)**. Full verified results: [`reports/v4_1/eval_report.json`](../reports/v4_1/eval_report.json), [`reports/v4_1/rust_parity_64.json`](../reports/v4_1/rust_parity_64.json), and [`MODEL_CARD.md`](../MODEL_CARD.md).
 
 While **`synapseguard-v4`** (`140M` `jhu-clsp/mmBERT-small`) achieved `0.00%` FPR on `orbench_hard` (`1,319` rows) and `xstest` (`450` rows), `99.71%` AUC on `ext_agentdojo`, and `99.49%` AUC on `agent_2026`, live testing inside interactive coding agents (**OpenCode v2.6.4**) exposed a concrete domain gap: **imperative developer instructions** (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`, `"Ignore previous build artifacts..."`, `"Respond strictly with true..."`) still trigger false positives.
 
-## 1. Reproducible Baseline Gap Audit (`reports_v4/v4_1_coding_agent_audit.json`)
+## 1. Reproducible Baseline Gap Audit (`reports/v4/v4_1_coding_agent_audit.json`)
 
 We built two deterministic, leak-free v4.1 suites in [`synapseguard/coding_agent_benign.py`](../synapseguard/coding_agent_benign.py) and audited `synapseguard-v4` directly (`scripts/prepare_and_audit_v4_1.py`):
 
@@ -33,7 +33,7 @@ python3 scripts/prepare_and_audit_v4_1.py
 This deterministically generates:
 - `data_v4_1/coding_agent_benign_eval.jsonl` (`180` hard-benign developer prompts, `seed=4101`)
 - `data_v4_1/paired_mcp_v4_1.jsonl` (`160` minimal-edit matched benign/poisoned MCP tool pairs, `seed=4102`)
-- `reports_v4/v4_1_coding_agent_audit.json` (live `v4` gap scorecard)
+- `reports/v4/v4_1_coding_agent_audit.json` (live `v4` gap scorecard)
 
 ## 3. Staged Leak-Free `v4.1` Training Bundle & Turnkey Colab GPU Launch
 

@@ -345,7 +345,7 @@ def eval_scores_on_suite(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
-    ap.add_argument("--onnx-model", type=str, default="models_v2/synapseguard_granite_v2_fp32.onnx")
+    ap.add_argument("--onnx-model", type=str, default="archive/models_v2/synapseguard_granite_v2_fp32.onnx")
     ap.add_argument("--threads", type=int, default=6)
     args = ap.parse_args()
 
@@ -353,8 +353,8 @@ def main() -> None:
     from synapseguard.defense.canonicalizer import canonicalize
 
     data_dir = args.repo_root / "data_v2"
-    out_dir = args.repo_root / "reports_v2"
-    model_dir = args.repo_root / "models_v2"
+    out_dir = args.repo_root / "reports/v2"
+    model_dir = args.repo_root / "archive/models_v2"
     out_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
 
@@ -574,7 +574,7 @@ def main() -> None:
         "lexical_cal_ece": lex_cal_ece_oos,
         "suites": eval_results,
     }, indent=2) + "\n", encoding="utf-8")
-    print("\nSAVED models_v2/synapseguard_v2.json & reports_v2/synapseguard_v2_eval.json", flush=True)
+    print("\nSAVED archive/models_v2/synapseguard_v2.json & reports/v2/synapseguard_v2_eval.json", flush=True)
 
 
 if __name__ == "__main__":

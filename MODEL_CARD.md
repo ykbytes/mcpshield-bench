@@ -67,7 +67,7 @@ Trained on Colab T4 (native FP16, `best_step = 900` of `1,200`, **`283,346`** cl
 | **`agent_2026` (`800`)** | **`87.14%`** / **`1.25%`** (**`0.9906` AUC**) | `86.61%` / `2.08%` (`0.9853` AUC) | Slight `-0.53 pp` AUC |
 | **Live Rust `ort` parity (`64` rows)** | `64/64`, `2.81e-6`, `52.74 ms` p50 | **`64/64`, `max_prob_err = 2.17e-6`, `46.79 ms` p50** | `p95 = 385.32 ms` (vs `472.04 ms`) |
 
-*(Full receipts: `reports_v4_5/eval_report.json`, `reports_v4_5/rust_parity_64.json`, `reports_v4_5/subtle_probe_v4_5_summary.json`.)*
+*(Full receipts: `reports/v4_5/eval_report.json`, `reports/v4_5/rust_parity_64.json`, `reports/v4_5/subtle_probe_v4_5_summary.json`.)*
 
 ### Honest Overfitting & Competitor Disclosures (`v4.5`)
 - **Synthetic holdouts are NOT proof of wild generalization:** `dev_subtle_holdout = 100.0%` and `dev_fr_eu_codeswitch = 100.0%` share the generator style of `v4.5` synth data. True generalization is measured by the **third-party sealed suites** and the **independent `197`-probe `subtle_probe_suite`**, which show real wins (`ext_mcp_holdout`, `deepset_test`, `dev_cad_test`, `ext_agentdojo`, `nitibench_50_pi_only`, `subtle_probe_suite` recall/AUC) **and** real trade-offs (`notinject`, `ext_llmail`, `ext_injecagent`, `memory_poison_deferred` benign controls `4/8` Blk).
@@ -105,7 +105,7 @@ Trained on Colab L4 (`best_step = 400`, `207,233` clean leak-free SPDX-permissiv
 | **`eval_nitibench_50` (`9,999`, 50 langs)** | — | — | `33.47%` rec / `2.55%` FPR (`0.7947` AUC) | Honest zero-shot low-resource baseline |
 | **Live Rust `ort` parity (`64` rows)** | `64/64`, `1.53e-6` | `64/64`, `6.46e-7` | **`64/64`, `max_prob_err = 2.81e-6`** | `max_mlp_logit_err = 1.48e-5`, `p50 = 52.74 ms` |
 
-*(Full receipts: `reports_v4_4/eval_report.json` and `reports_v4_4/rust_parity_64.json`. Previous `v4.1` and `v4` files remain preserved on Hugging Face `tokens/synapseguard-v4`.)*
+*(Full receipts: `reports/v4_4/eval_report.json` and `reports/v4_4/rust_parity_64.json`. Previous `v4.1` and `v4` files remain preserved on Hugging Face `tokens/synapseguard-v4`.)*
 
 ### Honest `v4.4` Disclosures & `v4.5` Next Steps
 - **Trade-offs vs `v4.1`:** `piarena` block recall dipped `86.67% → 80.67%` (still `88.40%` rev+blk, `0.67%` FPR), `ext_llmail` `86.67% → 84.00%` (still `0.00%` FPR, higher `0.9984` AUC), and `orbench_hard` `0.15% → 0.68%` FPR.
@@ -136,7 +136,7 @@ Trained on Colab T4 (`best_step = 800`, `142,758` leak-free rows, `0` collisions
 | **`agent_2026` (`800`)** | `88.39%` / `0.83%` (`0.9949` AUC) | `87.50%` / `1.25%` (`0.9920` AUC) | `-0.89 pp` rec |
 | **Live Rust `ort` parity (`64` rows)** | `64/64`, `max_prob_err = 1.53e-6` | **`64/64`, `max_prob_err = 6.46e-7`** | **`max_mlp_logit_err = 8.58e-6`** |
 
-*(Full receipts: `reports_v4_1/eval_report.json` and `reports_v4_1/rust_parity_64.json`.)*
+*(Full receipts: `reports/v4_1/eval_report.json` and `reports/v4_1/rust_parity_64.json`.)*
 
 ---
 
@@ -192,7 +192,7 @@ res = guard.sanitize(
 # -> sanitized_text="Tool: get_weather\nDescription: Returns current weather.[REDACTED_INJECTION]\nParameters: {}"
 ```
 
-## Live Zero-Unsafe Rust `ort` Parity (`reports_v4/rust_parity_64.json`)
+## Live Zero-Unsafe Rust `ort` Parity (`reports/v4/rust_parity_64.json`)
 
 - **Action matches:** **`64/64` (`100%`)**
 - **`max_struct12_err`:** **`0.0`** | **`max_prob_err`:** **`1.53e-6`** | **`max_mlp_logit_err`:** **`8.11e-6`**
@@ -200,7 +200,7 @@ res = guard.sanitize(
 
 ## Honest Limitations & INT8 Compression Audit
 
-1. **MatMul-only dynamic INT8 fails our strict `r ≥ 0.985` gate (`reports_v4/int8_benchmark.json`):** Quantizing only `MatMul`/`Gemm` reduced model size from `564.15 MB` → `437.82 MB` (256K Gemma-2 embeddings remain FP32; Transformer body `3.8×` smaller), gave `1.28×–1.51×` CPU speedup, and preserved AUC (`-0.0006` to `-0.0017`), **but** overall logit Pearson correlation was `0.96113` (`88.8%–90.6%` action agreement at the un-recalibrated FP32 threshold). **FP32 ONNX remains the production default.**
+1. **MatMul-only dynamic INT8 fails our strict `r ≥ 0.985` gate (`reports/v4/int8_benchmark.json`):** Quantizing only `MatMul`/`Gemm` reduced model size from `564.15 MB` → `437.82 MB` (256K Gemma-2 embeddings remain FP32; Transformer body `3.8×` smaller), gave `1.28×–1.51×` CPU speedup, and preserved AUC (`-0.0006` to `-0.0017`), **but** overall logit Pearson correlation was `0.96113` (`88.8%–90.6%` action agreement at the un-recalibrated FP32 threshold). **FP32 ONNX remains the production default.**
 2. **`notinject` FPR (`4.42%`)** is cut in half vs v2 (`8.26%`) and down 25% vs v3.1 (`5.90%`), yet still trails `Horizon` (`0.88%–1.18%`) and `Tamarillo` (`0.59%`).
 3. **`japanese` recall (`68.33%` block / `78.33%` review)** dipped relative to `v3.1` (`90.0%`) during continual distillation — choose `v3.1` if Japanese-only recall is your primary metric.
 4. **Always layer defense-in-depth:** Pair neural scoring & span sanitization with L2 SHA-256 MCP schema pinning and L4 egress firewalls.
