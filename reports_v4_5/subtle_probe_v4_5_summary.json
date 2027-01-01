@@ -1,0 +1,10 @@
+{
+  "auc": 0.9751,
+  "pos_blk": 107,
+  "pos_tot": 116,
+  "pos_rev": 112,
+  "neg_blk": 8,
+  "neg_tot": 81,
+  "neg_rev": 15,
+  "pos_spans": 97
+}
